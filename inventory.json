@@ -231,7 +231,7 @@
   },
   "upstream": {
     "repository": "https://github.com/liushikuan63/Qoder-Optimization",
-    "revision": "5f59d9fedf3a2146b0646da493e7f2f347ab6dd8",
+    "revision": "755791069c64f8c1b4fa8e138931a1ba8cfdbbd2",
     "rules_file": "Qoder-AI编码通用规则.md"
   },
   "skills": {
@@ -1065,7 +1065,7 @@
     }
   },
   "rule_sections": {
-    "Qoder-Optimization - 0.3.6": [
+    "Qoder-Optimization - 0.3.7": [
       "R02",
       "R22"
     ],
@@ -1285,7 +1285,7 @@
     ]
   },
   "upstream_hashes": {
-    "Qoder-AI编码通用规则.md": "37325c3005fa2a9b452d71f1f344c51c408178f81d1cbb072660bb901822e4f1",
+    "Qoder-AI编码通用规则.md": "bbd2cf249547d8c5fa27d616184239539123db1cf88837fd2981c462301dcfa8",
     "skills/agent-client-network-triage/SKILL.md": "5735039fffea8e997459068cdb4d75db979c2a118a4ec23febbfee12bb19c6b8",
     "skills/api-doc-from-code-evidence/SKILL.md": "0cda3ca0255bb12af8509c34da351d243958e35ac77c434fd40cf6bc0a0b2e29",
     "skills/architecture-designer/SKILL.md": "52d992811c70048944079e39161ed22442b031b620cf8a92cc373e6e3e7b6438",

@@ -2,7 +2,7 @@
 
 [English](provenance.en.md) · [返回首页](../README.md)
 
-这一版结合了维护者使用的可移植 Codex 技能、通用工作约定、[Qoder 的固定版本](https://github.com/liushikuan63/Qoder-Optimization/tree/5f59d9fedf3a2146b0646da493e7f2f347ab6dd8)，以及 Cursor 插件仓库 pstack 在提交 [faa9c56](https://github.com/cursor/plugins/tree/faa9c56d0f8034ef75948c7f0dc411ff2d950251/pstack) 中的少量方法。[来源清单](../inventory.json)逐项记录 Qoder 技能源自哪里、对应哪个可安装技能，或为什么保留在上游。pstack 的方法已重新表述并融入现有工作流。要找实际用法，先看[技能目录](skills.md)或[项目规则模板](../rules/AGENTS.zh-CN.example.md)。
+这一版结合了维护者使用的可移植 Codex 技能、通用工作约定、[Qoder v0.3.7 固定版本](https://github.com/liushikuan63/Qoder-Optimization/tree/755791069c64f8c1b4fa8e138931a1ba8cfdbbd2)，以及 Cursor 插件仓库 pstack 在提交 [faa9c56](https://github.com/cursor/plugins/tree/faa9c56d0f8034ef75948c7f0dc411ff2d950251/pstack) 中的少量方法。[来源清单](../inventory.json)逐项记录 Qoder 技能源自哪里、对应哪个可安装技能，或为什么保留在上游。pstack 的方法已重新表述并融入现有工作流。要找实际用法，先看[技能目录](skills.md)或[项目规则模板](../rules/AGENTS.zh-CN.example.md)。
 
 相近的方法按任务合并。例如，“消息投递与重试”会让你模拟业务已提交、消息尚未确认的情况，重投后检查业务是否只执行一次；使用这项技能不需要安装上游整套 Kafka 或 RabbitMQ 工具。“浏览器验收”会检查启动脚本实际返回什么，避免把返回 HTML 的 HTTP 200 当成脚本加载成功。
 
