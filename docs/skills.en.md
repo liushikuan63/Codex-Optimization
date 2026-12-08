@@ -37,4 +37,4 @@ Choose by task. Each link opens the installed entry, including both languages. I
 | [CI failures and cost](../skills/csp-ci-evidence/SKILL.md) | Trace failures and build costs to the workflow, jobs and steps. |
 | [Performance and cost measurement](../skills/csp-performance-evidence/SKILL.md) | Compare performance and cost under a matched workload. |
 | [Service and client rollout](../skills/csp-runtime-rollout/SKILL.md) | Verify rollout configuration, version, health probes and rollback. |
-| [Delivery evidence](../skills/csp-delivery-evidence/SKILL.md) | Match each important requirement to evidence from the version being released. |
+| [Delivery evidence](../skills/csp-delivery-evidence/SKILL.md) | Index affected journeys for cross-module or high-risk changes and match them to evidence from the final revision. |

@@ -1,4 +1,5 @@
 """Exercise the omissions that made an earlier release look complete."""
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -64,3 +65,87 @@ class CoverageTest(unittest.TestCase):
         path.write_text(page.replace(", `rabbitmq-expert`", ""), encoding="utf8")
         with self.assertRaisesRegex(ValueError, "rabbitmq-expert"):
             check_tree(self.root)
+
+    def test_reference_source_requires_a_worked_example(self):
+        data = load_inventory(self.root)
+        data.setdefault("upstream_reference_skills", {})["new-reference"] = {
+            "source_path": "skills/parent/references/new-reference/SKILL.md",
+            "kind": "adapted",
+            "target": "csp-product-specs",
+        }
+        (self.root / "inventory.json").write_text(json.dumps(data), encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "new-reference"):
+            check_tree(self.root)
+
+    def test_reference_source_path_is_validated(self):
+        data = load_inventory(self.root)
+        data.setdefault("upstream_reference_skills", {})["moved"] = {
+            "source_path": "skills/parent/references/../moved/SKILL.md",
+            "kind": "upstream-only",
+            "reason_zh": "依赖上游宿主。",
+            "reason_en": "It depends on the upstream host.",
+        }
+        (self.root / "inventory.json").write_text(json.dumps(data), encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "invalid source_path"):
+            check_tree(self.root)
+
+    def test_source_hashes_cover_migrated_reference_skills(self):
+        source = self.root.parent / "source-fixture"
+        source.mkdir()
+        top_skill = source / "skills/top/SKILL.md"
+        reference_skill = source / "skills/top/references/moved/SKILL.md"
+        rules = source / "rules.md"
+        catalog = source / "catalog.json"
+        top_skill.parent.mkdir(parents=True)
+        reference_skill.parent.mkdir(parents=True)
+        top_body = "---\nname: top\n---\nTop skill.\n"
+        reference_body = "---\nname: moved\n---\nMoved skill.\n"
+        rules_body = "## Section\nRule text.\n"
+        top_skill.write_text(top_body, encoding="utf8")
+        reference_skill.write_text(reference_body, encoding="utf8")
+        rules.write_text(rules_body, encoding="utf8")
+        catalog.write_text(json.dumps({"entries": [{"category": "skill", "name": "top"}]}), encoding="utf8")
+        subprocess.run(["git", "init", "-q", str(source)], check=True)
+        subprocess.run(["git", "-C", str(source), "config", "user.name", "Coverage Test"], check=True)
+        subprocess.run(["git", "-C", str(source), "config", "user.email", "coverage@example.invalid"], check=True)
+        subprocess.run(["git", "-C", str(source), "add", "--", "skills", "rules.md", "catalog.json"], check=True)
+        subprocess.run(["git", "-C", str(source), "commit", "-q", "-m", "fixture"], check=True)
+        revision = subprocess.check_output(
+            ["git", "-C", str(source), "rev-parse", "HEAD"], encoding="utf8"
+        ).strip()
+        tree = subprocess.check_output(
+            ["git", "-C", str(source), "ls-tree", "HEAD:skills"], encoding="utf8"
+        ).split()[2]
+
+        def digest(body):
+            return hashlib.sha256(body.replace("\r\n", "\n").encode("utf8")).hexdigest()
+
+        data = {
+            "upstream": {"revision": revision, "rules_file": "rules.md"},
+            "upstream_skills": {"top": {"kind": "upstream-only", "reason_zh": "源技能。", "reason_en": "Source skill."}},
+            "upstream_reference_skills": {
+                "moved": {
+                    "source_path": "skills/top/references/moved/SKILL.md",
+                    "kind": "upstream-only",
+                    "reason_zh": "源技能。",
+                    "reason_en": "Source skill.",
+                }
+            },
+            "upstream_skill_trees": {"top": tree},
+            "upstream_hashes": {
+                "skills/top/SKILL.md": digest(top_body),
+                "skills/top/references/moved/SKILL.md": digest(reference_body),
+                "rules.md": digest(rules_body),
+            },
+            "rule_sections": ["Section"],
+        }
+        check_source(source, data)
+
+        data["upstream"]["revision"] = "0" * 40
+        with self.assertRaisesRegex(ValueError, "upstream revision changed"):
+            check_source(source, data)
+        data["upstream"]["revision"] = revision
+
+        reference_skill.write_text(reference_body + "Changed.\n", encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "skills/top/references/moved/SKILL[.]md"):
+            check_source(source, data)

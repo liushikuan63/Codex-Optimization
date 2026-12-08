@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from pathlib import PurePosixPath
 import re
 import subprocess
 import zipfile
@@ -23,6 +24,26 @@ def rule_ids(text):
 
 def load_inventory(root):
     return json.loads((root / "inventory.json").read_text("utf8"))
+
+
+def upstream_entries(data):
+    entries = dict(data["upstream_skills"])
+    for source, entry in data.get("upstream_reference_skills", {}).items():
+        if source in entries:
+            raise ValueError(f"upstream source listed in both inventories: {source}")
+        entries[source] = entry
+    return entries
+
+
+def reference_source_path(source, entry):
+    raw_path = entry.get("source_path", "")
+    path = PurePosixPath(raw_path)
+    if (str(path) != raw_path or path.is_absolute() or ".." in path.parts
+            or len(path.parts) != 5 or path.parts[0] != "skills"
+            or path.parts[2] != "references" or path.parts[3] != source
+            or path.name != "SKILL.md"):
+        raise ValueError(f"upstream reference skill {source}: invalid source_path")
+    return path
 
 
 def check_tree(root):
@@ -52,12 +73,14 @@ def check_tree(root):
     for source, target in data["personal_skills"].items():
         if target not in names:
             raise ValueError(f"personal skill {source}: absent target {target}")
-    for source, entry in data["upstream_skills"].items():
-        if entry["kind"] == "adapted" and entry["target"] in names:
+    for source, entry in upstream_entries(data).items():
+        if entry["kind"] == "adapted" and entry.get("target") in names:
             continue
         if entry["kind"] == "upstream-only" and entry.get("reason_en") and entry.get("reason_zh"):
             continue
         raise ValueError(f"upstream skill {source}: missing target or specific exclusion")
+    for source, entry in data.get("upstream_reference_skills", {}).items():
+        reference_source_path(source, entry)
     for name in sorted(names):
         folder = root / "skills" / name
         target = "references/applied-methods.md"
@@ -72,7 +95,7 @@ def check_tree(root):
                     or not re.search(r"[a-zA-Z]{3}", cells[2])):
                 raise ValueError(f"bilingual worked example: {name}: {row}")
             covered.extend(re.findall(r"`([a-z0-9-]+)`", cells[0]))
-        expected = [s for s, e in data["upstream_skills"].items() if e.get("target") == name]
+        expected = [s for s, e in upstream_entries(data).items() if e.get("target") == name]
         compare(f"worked examples in {name}", expected, covered)
         if len(covered) != len(set(covered)):
             raise ValueError(f"duplicate source in worked examples: {name}")
@@ -89,11 +112,25 @@ def check_source(source, data):
     disk = {p.parent.name for p in (source / "skills").glob("*/SKILL.md")}
     compare("upstream catalog vs files", catalog, disk)
     compare("unreviewed or removed upstream skills", disk, data["upstream_skills"])
+    for name, entry in data.get("upstream_reference_skills", {}).items():
+        source_path = reference_source_path(name, entry)
+        if source_path.parts[1] not in disk:
+            raise ValueError(f"upstream reference skill {name}: unknown parent skill {source_path.parts[1]}")
+        if not (source / Path(*source_path.parts)).is_file():
+            raise ValueError(f"upstream reference skill {name}: source file missing at {source_path}")
     rules = (source / data["upstream"]["rules_file"]).read_text("utf-8-sig")
     headings = {m.group(1).strip() for m in re.finditer(r"^#{1,3} (.+)$", rules, re.M)}
     compare("upstream rule sections", headings, data["rule_sections"])
-    compare("upstream content hashes", {f"skills/{n}/SKILL.md" for n in disk}
-            | {data["upstream"]["rules_file"]}, data["upstream_hashes"])
+    expected_hashes = ({f"skills/{n}/SKILL.md" for n in disk}
+                       | {entry["source_path"] for entry in data.get("upstream_reference_skills", {}).values()}
+                       | {data["upstream"]["rules_file"]})
+    compare("upstream content hashes", expected_hashes, data["upstream_hashes"])
+    revision = data["upstream"].get("revision")
+    actual_revision = subprocess.check_output(
+        ["git", "-C", str(source), "rev-parse", "HEAD"], encoding="utf8"
+    ).strip()
+    if actual_revision != revision:
+        raise ValueError(f"upstream revision changed: expected {revision}, got {actual_revision}")
     trees = subprocess.check_output(["git", "-C", str(source), "ls-tree", "HEAD:skills"],
                                     encoding="utf8").splitlines()
     actual = {path: header.split()[2] for row in trees for header, path in [row.split("\t", 1)]

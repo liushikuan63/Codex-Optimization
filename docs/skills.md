@@ -37,4 +37,4 @@
 | [CI 失败与成本](../skills/csp-ci-evidence/SKILL.md) | 从实际工作流、作业和步骤定位失败与开销。 |
 | [性能与成本测量](../skills/csp-performance-evidence/SKILL.md) | 用相同负载比较优化前后的性能与成本。 |
 | [服务与客户端升级](../skills/csp-runtime-rollout/SKILL.md) | 检查部署配置、版本、健康探针与回滚。 |
-| [从需求到交付证据](../skills/csp-delivery-evidence/SKILL.md) | 把每项重要需求对应到待发布版本的实测证据。 |
+| [从需求到交付证据](../skills/csp-delivery-evidence/SKILL.md) | 为跨模块或高风险改动建立范围内的旅程索引，并对应到最终版本的实测证据。 |
