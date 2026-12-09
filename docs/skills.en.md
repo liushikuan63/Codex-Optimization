@@ -29,6 +29,7 @@ Choose by task. Each link opens the installed entry, including both languages. I
 | [Interface design and typography](../skills/csp-ui-design-review/SKILL.md) | Review hierarchy, typography, contrast, long labels and error states. |
 | [Browser acceptance](../skills/csp-browser-acceptance/SKILL.md) | Exercise the affected route at different sizes or diagnose a loading page. |
 | [Image detail inspection](../skills/csp-visual-detail/SKILL.md) | Inspect small text, transparent edges and one-pixel lines by source coordinates. |
+| [Visual parity for UI migrations](../skills/csp-visual-parity/SKILL.md) | Compare a migration with a named reference only when visual equivalence is explicit. |
 | [Mini app and game runtime](../skills/csp-miniapp-runtime/SKILL.md) | Check lifecycle and permissions in development tools and on a device. |
 | [Game systems and balancing](../skills/csp-game-systems/SKILL.md) | Use repeatable samples to check economy, game balance and boundaries. |
 | [Documents, sheets and charts](../skills/csp-document-artifacts/SKILL.md) | Inspect rendered and exported documents, sheets and charts. |

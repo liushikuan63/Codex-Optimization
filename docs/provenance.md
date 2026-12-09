@@ -2,7 +2,7 @@
 
 [English](provenance.en.md) · [返回首页](../README.md)
 
-这一版结合了维护者使用的可移植 Codex 技能、通用工作约定、[Qoder v0.3.7 固定版本](https://github.com/liushikuan63/Qoder-Optimization/tree/755791069c64f8c1b4fa8e138931a1ba8cfdbbd2)，以及 Cursor 插件仓库 pstack 在提交 [faa9c56](https://github.com/cursor/plugins/tree/faa9c56d0f8034ef75948c7f0dc411ff2d950251/pstack) 中的少量方法。[来源清单](../inventory.json)逐项记录 Qoder 技能源自哪里、对应哪个可安装技能，或为什么保留在上游。pstack 的方法已重新表述并融入现有工作流。要找实际用法，先看[技能目录](skills.md)或[项目规则模板](../rules/AGENTS.zh-CN.example.md)。
+这一版结合了维护者使用的可移植 Codex 技能、通用工作约定、[Qoder v0.3.8 固定版本](https://github.com/liushikuan63/Qoder-Optimization/tree/7a5e5e5c592d126760257daf5d7d00f4ffaa58ce)，以及 Cursor 插件仓库 pstack 在提交 [faa9c56](https://github.com/cursor/plugins/tree/faa9c56d0f8034ef75948c7f0dc411ff2d950251/pstack) 中的少量方法。[来源清单](../inventory.json)逐项记录 Qoder 技能源自哪里、对应哪个可安装技能，或为什么保留在上游。pstack 的方法已重新表述并融入现有工作流。要找实际用法，先看[技能目录](skills.md)或[项目规则模板](../rules/AGENTS.zh-CN.example.md)。
 
 相近的方法按任务合并。例如，“消息投递与重试”会让你模拟业务已提交、消息尚未确认的情况，重投后检查业务是否只执行一次；使用这项技能不需要安装上游整套 Kafka 或 RabbitMQ 工具。“浏览器验收”会检查启动脚本实际返回什么，避免把返回 HTML 的 HTTP 200 当成脚本加载成功。
 
@@ -11,5 +11,7 @@
 0.3.2 将 Qoder 的通俗交付说明、已有排障证据和布局负对照整理进双语规则与技能。安装后用收据核对文件的做法参考 [DSH-Optimization 的部署说明](https://github.com/liushikuan63/DSH-Optimization/blob/fa1a2c9246984cb226d54e9a0fde00fe140d7d03/docs/deployment.md)；核对由本包的 Python 安装器实现。
 
 0.3.3 将 pstack 中对非显然安全事实与证据强度的核验、性能限制因素与端到端影响、设计历史记录区分、重复缺陷防护层级等做法，分别适配进现有 Codex 技能。仓库的 pstack MIT 许可与版权声明保存在 [许可证说明](../notices/LICENSE-pstack.txt)。
+
+Qoder v0.3.8 中的 `visual-parity` 方法取自 Cursor 插件仓库 pstack 的固定提交 [cdc384e8](https://github.com/cursor/plugins/tree/cdc384e8db8b16cd19717e2d12ed5597c10eaeeb/pstack)，经适配后纳入 `csp-visual-parity`。对应的 MIT 许可文本与版权声明见[许可证说明](../notices/LICENSE-pstack.txt)。
 
 本工程和上述 Qoder 版本使用 [MIT 许可证](../LICENSE)。技能按 Codex 的用法编写。上游的部分工程技能还注明来自 ECC 和 Compound Engineering，两份许可分别保存在 [ECC](../notices/LICENSE-ECC.txt) 和 [Compound Engineering](../notices/LICENSE-CE.txt)。包内不分发第三方设计素材库或上游的整套工具。

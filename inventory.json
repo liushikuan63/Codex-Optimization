@@ -223,6 +223,7 @@
     "verify-windows-cmd-tool": "7b833c0e18dacbe0164dde770e24e425e4df8273",
     "versioned-workspace-freshness-audit": "76acbeeae6556c30631569e7beec885adc94e26d",
     "vibecoding-doc": "471d5a54cde79d6786b7bf36b8d9935011582b4a",
+    "visual-parity": "778f5c889709d3e989720fc5e3ef318136e7fc31",
     "vue-expert": "0036ba0ff4ed8742075628d0cec5a36a229f994c",
     "wechat-miniprogram-dev": "60ec3cbdc6369bdfc275bdda1bc98f6267d4c08c",
     "why-from-record": "981c68fc1cda392224084b9c6c70850d96bc9406",
@@ -231,7 +232,7 @@
   },
   "upstream": {
     "repository": "https://github.com/liushikuan63/Qoder-Optimization",
-    "revision": "755791069c64f8c1b4fa8e138931a1ba8cfdbbd2",
+    "revision": "7a5e5e5c592d126760257daf5d7d00f4ffaa58ce",
     "rules_file": "Qoder-AI编码通用规则.md"
   },
   "skills": {
@@ -358,6 +359,10 @@
     "csp-visual-detail": {
       "zh": "检查图像局部细节",
       "en": "Image detail inspection"
+    },
+    "csp-visual-parity": {
+      "zh": "迁移界面视觉等价对照",
+      "en": "Visual parity for UI migrations"
     },
     "csp-windows-workflow": {
       "zh": "Windows 项目验证",
@@ -1043,6 +1048,10 @@
       "kind": "adapted",
       "target": "csp-vibecoding-batch"
     },
+    "visual-parity": {
+      "kind": "adapted",
+      "target": "csp-visual-parity"
+    },
     "vue-expert": {
       "kind": "adapted",
       "target": "csp-frontend-frameworks"
@@ -1065,7 +1074,7 @@
     }
   },
   "rule_sections": {
-    "Qoder-Optimization - 0.3.7": [
+    "Qoder-Optimization - 0.3.8": [
       "R02",
       "R22"
     ],
@@ -1285,7 +1294,7 @@
     ]
   },
   "upstream_hashes": {
-    "Qoder-AI编码通用规则.md": "bbd2cf249547d8c5fa27d616184239539123db1cf88837fd2981c462301dcfa8",
+    "Qoder-AI编码通用规则.md": "85c7d007b895264212369a661c95cc0b7d6d93b5cf6ea54ac7dd613474051248",
     "skills/agent-client-network-triage/SKILL.md": "5735039fffea8e997459068cdb4d75db979c2a118a4ec23febbfee12bb19c6b8",
     "skills/api-doc-from-code-evidence/SKILL.md": "0cda3ca0255bb12af8509c34da351d243958e35ac77c434fd40cf6bc0a0b2e29",
     "skills/architecture-designer/SKILL.md": "52d992811c70048944079e39161ed22442b031b620cf8a92cc373e6e3e7b6438",
@@ -1479,6 +1488,7 @@
     "skills/vibecoding-doc/SKILL.md": "8ae1562ccb2ab48acbd7aa31c902587ddbe2661c69dc87d89162d992b0fb916f",
     "skills/vibecoding-doc/references/vibe-coding-workflow/SKILL.md": "7886486cb1c5fd031d7f1ff70839459cd886d82d60e96cf1e56088645b5bc328",
     "skills/vibecoding-doc/references/vibecoding-batch-append/SKILL.md": "a1c473b346bb078dced8c1be73ee13d2abcf756b0a98e4a0fae8e803d202845d",
+    "skills/visual-parity/SKILL.md": "acef93a7ac199e1184370496824f8b2dc50dc935f6a48646809ad0a784512657",
     "skills/vue-expert/SKILL.md": "9290c717dd57e6e818d7a153930974d3704a0dc775ab90e573f20d36d7976793",
     "skills/wechat-miniprogram-dev/SKILL.md": "ed7d9fbb01c4e5a1ecda27ed57b798beb9350177484bb1b1779ada7638fde372",
     "skills/why-from-record/SKILL.md": "46bd8c0c9931e2bb8ba797cdfa246e575bf48f95c698eb7e2d4c1b4af245236b",

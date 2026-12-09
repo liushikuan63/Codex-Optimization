@@ -29,6 +29,7 @@
 | [界面设计与排版](../skills/csp-ui-design-review/SKILL.md) | 检查层次、排版、对比度、长文本和异常状态。 |
 | [浏览器验收](../skills/csp-browser-acceptance/SKILL.md) | 在不同宽高走完关键流程，定位白屏或一直加载。 |
 | [检查图像局部细节](../skills/csp-visual-detail/SKILL.md) | 按原图坐标查小字、透明边与单像素线条。 |
+| [迁移界面视觉等价对照](../skills/csp-visual-parity/SKILL.md) | 仅在明确要求迁移界面与指定参考视觉等价时，对照基线和差异。 |
 | [小程序与小游戏运行验证](../skills/csp-miniapp-runtime/SKILL.md) | 分别核对开发工具和真机上的生命周期与权限。 |
 | [游戏机制与数值验证](../skills/csp-game-systems/SKILL.md) | 用可复现样本检查游戏经济、数值和边界。 |
 | [文档、表格与图表验收](../skills/csp-document-artifacts/SKILL.md) | 检查文档、表格、图表的最终渲染与导出。 |
