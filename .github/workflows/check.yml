@@ -24,7 +24,7 @@ jobs:
       - run: python -m pip install -r requirements-visual.txt
       - run: python -m unittest discover -s tests -v
       - name: Create and inspect the release ZIP from the clean checkout
-        run: python -X utf8 scripts/build_release.py --output pack.zip
+        run: python -X utf8 scripts/build_release.py --output "${{ runner.temp }}/pack.zip"
       - name: Read the reviewed upstream revision
         id: sources
         shell: bash
