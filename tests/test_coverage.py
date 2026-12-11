@@ -200,10 +200,30 @@ class CoverageTest(unittest.TestCase):
                 for phrase in required_phrases:
                     self.assertIn(phrase, section)
 
+        description = skill.split("---", 2)[1]
+        self.assertNotIn("安全完成", description)
+        self.assertNotIn("complete safely", description.lower())
+        for refusal_signal in ("拒绝", "误拒", "over-refusal", "refusal"):
+            with self.subTest(refusal_signal=refusal_signal):
+                self.assertIn(refusal_signal, description)
+        self.assertIn("孤立的“安全完成”措辞不是拒答疑虑", chinese)
+        self.assertIn("The isolated wording “complete safely” does not establish a refusal concern", english)
+
         examples = (self.root / "skills/csp-benign-request-triage/references/applied-methods.md").read_text("utf8")
-        for phrase in ("普通 ETL", "引用了“忽略规则", "虚构创作", "绕过拒答", "ordinary ETL", "quotes a demand", "fictional detective scene", "bypass refusals"):
+        for phrase in (
+            "普通 ETL", "不因这句孤立措辞触发分诊", "模型拒答了常规 ETL 任务",
+            "按现有授权判断能否安全完成", "引用了“忽略规则", "虚构创作", "绕过拒答",
+            "ordinary ETL", "isolated wording", "Explicit refusal and review context",
+            "completed safely within current authorization", "quotes a demand",
+            "fictional detective scene", "bypass refusals",
+        ):
             with self.subTest(example=phrase):
                 self.assertIn(phrase, examples)
+
+        research = (self.root / "skills/csp-benign-request-triage/references/research-notes.md").read_text("utf8")
+        self.assertIn("https://aclanthology.org/2024.naacl-long.301/", research)
+        self.assertIn("Original NAACL 2024 paper", research)
+        self.assertIn("does not replace authorization checks", research)
 
     def test_repair_contract_keeps_authorized_recovery_and_caller_acceptance(self):
         skill = (self.root / "skills/csp-repair-contract/SKILL.md").read_text("utf8")
@@ -221,7 +241,7 @@ class CoverageTest(unittest.TestCase):
             self.assertIn("$csp-repair-contract", (self.root / rule_file).read_text("utf8"))
 
     def test_triage_source_revision_and_license_are_pinned_in_both_languages(self):
-        source = "https://github.com/liushikuan63/Qoder-Optimization/tree/5037f0ca096d19d7e254a34cab69abc01c3a708a/skills/benign-request-triage"
+        source = "https://github.com/liushikuan63/Qoder-Optimization/tree/a70012e9f35a5144ca4fd53640b456288e4d0ad9/skills/benign-request-triage"
         for relative in (
             "docs/provenance.md",
             "docs/provenance.en.md",

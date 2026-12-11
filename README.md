@@ -13,6 +13,7 @@
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| 0.3.6 | 同步 Qoder v0.4.1 的分诊误召回修正，补充 XSTest 原始论文来源和固定来源提交 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.6/Codex-Optimization-v0.3.6.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.6) |
 | 0.3.5 | 记忆摄入、召回与存储处置边界；Codex hooks 写入与导入拒绝、读取扫描；按需误拒分诊与修复分诊；受影响数据表格的 fail-closed 量测约定 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.5/Codex-Optimization-v0.3.5.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.5) |
 | 0.3.4 | 明确视觉等价迁移的基线与差异对照 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.4/Codex-Optimization-v0.3.4.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.4) |
 | 0.3.3 | 跨模块/高风险改动的用户旅程索引、范围实测与漂移修正复验 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.3/Codex-Optimization-v0.3.3.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.3) |

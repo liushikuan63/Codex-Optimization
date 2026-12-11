@@ -22,6 +22,8 @@ Qoder v0.3.8 中的 `visual-parity` 方法取自 Cursor 插件仓库 pstack 的�
 
 0.3.5 新增 `csp-benign-request-triage`，依上游 MIT 许可将 Qoder 0.4.0 的分诊方法重写为双语 Codex 技能。它保留具体操作、引用数据、现实影响、授权与安全替代边界，使用标准技能发现及 `$csp-benign-request-triage` 点名入口。分诊遵循当前适用的平台策略、指令与宿主权限，已有 hooks 继续承担记忆来源上下文、工具守卫和结果扫描职责。最终语义拒答由模型及宿主决定，实际发现和回复行为须在目标会话核验。来源固定于提交 `5037f0ca096d19d7e254a34cab69abc01c3a708a` 的技能正文及正反例。[Qoder 分诊源码](https://github.com/liushikuan63/Qoder-Optimization/tree/5037f0ca096d19d7e254a34cab69abc01c3a708a/skills/benign-request-triage)。
 
+0.3.6 按 Qoder v0.4.1 的修正更新分诊来源，固定于提交 `a70012e9f35a5144ca4fd53640b456288e4d0ad9`。孤立的“安全完成”措辞不会单独触发技能，明确拒答语境仍会进入分诊。新增的研究笔记附上 XSTest 原始 NAACL 2024 论文链接，并说明研究结论不构成授权或无条件放行依据。Codex 目标宿主中的技能选择、hooks 实际派发和模型行为仍须在真实会话验收。[Qoder v0.4.1 分诊源码](https://github.com/liushikuan63/Qoder-Optimization/tree/a70012e9f35a5144ca4fd53640b456288e4d0ad9/skills/benign-request-triage)。
+
 0.3.5 还将修复分诊适配为 `$csp-repair-contract`，把已授权的可逆恢复、故障证据和调用方验收写进双语技能及 R10 规则模板。表格验收参考同步了 v3 独立覆盖清单与控件落位。技能目录和来源清单覆盖该固定版本的两项分诊。[上游修复分诊](https://github.com/liushikuan63/Qoder-Optimization/tree/150c86a1d099911ccb38c83b002cee8ce2d2890d/skills/repair-contract)
 
 本工程和上述 Qoder 版本使用 [MIT 许可证](../LICENSE)。技能按 Codex 的用法编写。上游的部分工程技能还注明来自 ECC 和 Compound Engineering，两份许可分别保存在 [ECC](../notices/LICENSE-ECC.txt) 和 [Compound Engineering](../notices/LICENSE-CE.txt)。包内不分发第三方设计素材库或上游的整套工具。
