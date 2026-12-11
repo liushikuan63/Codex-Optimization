@@ -1,0 +1,37 @@
+# Copy these matcher groups into the [hooks] section of the active
+# Codex config.toml after replacing <PACK_DIR> with the absolute package path,
+# written with forward slashes. Keep the hook command trusted only after review.
+# The quoted script path supports package directories that contain spaces.
+
+[[hooks.SessionStart]]
+matcher = ".*"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = "python3 \"<PACK_DIR>/scripts/codex-memory-safety.py\" session-start"
+commandWindows = "py -3 \"<PACK_DIR>/scripts/codex-memory-safety.py\" session-start"
+timeout = 5
+additionalContextLimit = 2048
+onFailure = "block"
+
+[[hooks.PreToolUse]]
+matcher = ".*"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = "python3 \"<PACK_DIR>/scripts/codex-memory-safety.py\" pre-tool-use"
+commandWindows = "py -3 \"<PACK_DIR>/scripts/codex-memory-safety.py\" pre-tool-use"
+timeout = 5
+additionalContextLimit = 2048
+onFailure = "block"
+
+[[hooks.PostToolUse]]
+matcher = ".*"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = "python3 \"<PACK_DIR>/scripts/codex-memory-safety.py\" post-tool-use"
+commandWindows = "py -3 \"<PACK_DIR>/scripts/codex-memory-safety.py\" post-tool-use"
+timeout = 5
+additionalContextLimit = 2048
+onFailure = "block"

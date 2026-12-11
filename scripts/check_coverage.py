@@ -157,7 +157,20 @@ def check_personal_rules(path, data):
     compare("personal rule sections", headings, data["personal_rule_sections"])
 
 
+def check_no_untracked_files(root):
+    result = subprocess.check_output([
+        "git", "-C", str(root), "ls-files", "--others", "--exclude-standard", "-z"
+    ])
+    untracked = [name for name in result.decode("utf8").split("\0") if name]
+    if untracked:
+        paths = ", ".join(repr(name) for name in sorted(untracked))
+        raise ValueError(
+            "Untracked files cannot be included in a HEAD release archive: " + paths
+        )
+
+
 def check_zip(path, root):
+    check_no_untracked_files(root)
     out = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], check=True, capture_output=True)
     tracked = {s for s in out.stdout.decode("utf8").split("\0") if s}
     with zipfile.ZipFile(path) as zf:

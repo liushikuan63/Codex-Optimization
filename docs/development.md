@@ -11,7 +11,7 @@ python -m pip install -r requirements-visual.txt
 python -m unittest discover -s tests -v
 ```
 
-测试在临时项目里运行安装、卸载、只读核对和引用检查。在 Codex 里验证时，另查它是否发现了技能、是否加载了项目规则。MCP 则要实际查一次文档；出现在连接列表里只能说明已登记。
+测试在临时项目里运行安装、卸载、只读核对、引用检查和 Codex hook JSON 夹具。hooks 适配器只在标准输入上工作，不打开活动 memory 或 SQLite。`--help` 不会加载 `config.toml`，因此不能用来验收 hook 配置。实机验证需用隔离的 `CODEX_HOME` 和临时项目启动新会话，再分别确认 `SessionStart`、读取提示和写入拒绝。Codex 是否发现技能、是否加载项目规则，以及 MCP 是否能实际查一次文档，都要单独验证；出现在列表里只能说明已登记。
 
 ## 说明怎么写
 
@@ -26,7 +26,7 @@ python -X utf8 scripts/check_coverage.py --upstream /path/to/Qoder-Optimization
 python -X utf8 scripts/build_release.py --output Codex-Optimization.zip
 ```
 
-输出文件请用新路径。脚本逐项比对 ZIP 文件的名称和内容。CI 在 Windows 和 Linux 上运行检查；发布流程还会核对上游当前分支。正式发布前，从 ZIP 安装到干净项目，执行 `verify` 核对收据和文件；另确认 Codex 能发现技能、能读到所选的规则模板。
+输出文件请用新路径。构建器只从已审阅的 `HEAD` 生成 ZIP；存在已跟踪改动或未忽略的未跟踪文件时会拒绝构建，避免归档漏掉尚未纳入提交的 hook。构建器不会自动暂存、提交或删除文件。脚本逐项比对 ZIP 文件的名称和内容。CI 在 Windows 和 Linux 上运行检查；发布流程还会核对上游当前分支。正式发布前，从 ZIP 安装到干净项目，执行 `verify` 核对收据和文件；另确认 Codex 能发现技能、能读到所选的规则模板。
 
 ## 问题排查
 

@@ -4,7 +4,7 @@
 
 ## Download and verify
 
-Download the ZIP and its `.sha256` file from the [same release](https://github.com/liushikuan63/Codex-Optimization/releases/latest). On Windows, run `Get-FileHash -Algorithm SHA256 -LiteralPath 'Codex-Optimization-v0.3.4.zip'` and compare the result with the checksum. On Linux, run `sha256sum -c Codex-Optimization-v0.3.4.zip.sha256` in the download directory. Substitute the filename for your version. Extract the verified archive, then open a terminal in the folder containing `VERSION` and `scripts`.
+Download the ZIP and its `.sha256` file from the [same release](https://github.com/liushikuan63/Codex-Optimization/releases/latest). On Windows, run `Get-FileHash -Algorithm SHA256 -LiteralPath 'Codex-Optimization-v0.3.5.zip'` and compare the result with the checksum. On Linux, run `sha256sum -c Codex-Optimization-v0.3.5.zip.sha256` in the download directory. Substitute the filename for your version. Extract the verified archive, then open a terminal in the folder containing `VERSION` and `scripts`.
 
 ## Choose where to install
 
@@ -30,6 +30,22 @@ Run `python scripts/manage_skills.py verify --project "<project-folder>"` or use
 Unrelated skills are ignored. A matching folder without a receipt does not count as an installation from this pack. `verify` does not repair edited files or confirm Codex has discovered the skills.
 
 Open a new Codex session in the project. Find `csp-plan-review` in the skill list and try it with a plan. To adopt rules, select the clauses you want from the [rules guide](../rules/README.en.md). For documentation lookup, choose a connection from the [MCP guide](../mcp/README.en.md) and try a query. Install Pillow with `python -m pip install -r requirements-visual.txt` only if you use the screenshot crop script.
+
+## Connect Codex hooks
+
+Codex CLI 0.175.0 and later support command hooks. Copy the three groups in [`hooks/codex-memory-safety.config.toml`](../hooks/codex-memory-safety.config.toml) into the `[hooks]` section of a user or project `config.toml`, replacing `<PACK_DIR>` with the sharing package's absolute path and writing path separators as forward slashes. The script path is quoted to support directories containing spaces. Windows uses `commandWindows`; Linux and macOS use `command`. Codex asks to trust reviewed hook content on first use. Do not replace that review with `--dangerously-bypass-hook-trust`.
+
+The adapter denies identifiable Codex memory writes, SQLite writes and imports in `PreToolUse`, and adds an untrusted-source warning to memory reads and scanned `PostToolUse` results. It scans only bounded hook JSON, never reflects tool input or results, and never opens an active SQLite file. Set `CODEX_MEMORY_ROOTS` to add explicit memory roots, separated by semicolons on Windows. `CODEX_HOME` identifies the default `memories`, `memories_v2` and SQLite paths.
+
+If scanning exceeds its string, depth or input-size bound, `PreToolUse` denies the call and `PostToolUse` emits a generic incomplete-scan warning. Paths are identified from host-visible target fields, the event working directory and explicit configuration. Bounded command checks cannot resolve hidden environment expansion or targets constructed inside a program. SQLite reads recognize `SELECT`, `EXPLAIN` and an explicit allowlist of read-only PRAGMAs; an unknown PRAGMA is denied for a recognized store. File content outside operation fields remains data. The adapter covers tool calls that pass through these hook events. It does not intercept Codex-internal automatic persistence, automatic injection or other memory lifecycle paths that do not pass through tool hooks, and it does not replace the host's hook trust mechanism.
+
+Run the package fixture checks first:
+
+```text
+python -X utf8 -m unittest tests.test_codex_memory_safety -v
+```
+
+Help commands do not load `config.toml`. For host verification, put the hook groups in a separate `CODEX_HOME` and start a new session from a temporary project. Confirm the `SessionStart` context, a non-authoritative warning when reading a fixture memory file, and a denial when a write or import targets the same file. Confirm the first-use trust prompt only after reviewing the config and script. If the host did not load the config, trust the hook, or expose its target path, fixture results do not establish a real interception.
 
 ## Update or remove
 

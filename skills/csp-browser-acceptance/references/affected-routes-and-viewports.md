@@ -16,6 +16,20 @@
 - Set project-specific limits for insets on all four sides, usable list height and pagination gaps. Measure both content blocks and text; an intentionally full-width shell is a separate case. Measure horizontal overflow on the element that actually scrolls and check its computed `overflow-x`.
 - Derive the affected route list from the router and report omissions. Check that loading and transitions settle before recording geometry. Mark timeouts, missing elements and stale animations in hidden tabs separately. Run the same check against a known defect from the previous build or an isolated fixture.
 
+## 数据表格的量测完整性 | Table-specific measurement checks
+
+只在受影响入口包含数据表格或网格时使用本节。先从路由和真实状态确定要检查的表格、弹窗、页签、语言、主题和视口。没有表格的普通页面验收不需要执行表格判据。把产品约定与机器可测条件分开，只有用户或项目已有的要求才成为阈值。
+
+- 量测必须带页面/路由、表格身份、状态和采集条件。核对输出 schema、必需字段、预期列/行及控件范围。缺失字段、必需坐标缺失、非有限数值（NaN、Infinity）、空的非预期样本或不匹配的表格选择器是量测失败，不能当作零差异或通过。空态只有在它本身是预期验收状态并有对应判据时才可通过。
+- 每个判据都量测它声明的对象。比较表头与同列单元格；按钮换行只量测操作单元格内同一可见按钮组，不把行内其他控件纳入。没有操作按钮的表格不应被要求通过按钮判据，也不应被当作脚本报错。
+- 量测中显式声明是否存在固定列及其位置；缺少声明不能推断为“没有固定列”。只在存在固定列时检查遮挡，并记录实际滚动容器和是否滚到最右；没有 `scrolledToEnd` 证据时，对固定列遮挡标记未验证。边界量测目标应是可见内容，而不是误用整个单元格边缘代替文本边缘。
+- 对齐判据要遵循页面方向和逻辑 `start/end`，不能把 RTL 的逻辑对齐硬编码成物理 `left/right`。只有在同一条件下采集到有效文字/元素边界，才能做像素位置比较。
+- 省略或截断必须与预期完整文本比较。仅有一个非空 `title` 不证明它包含完整内容或对用户可达。按交互设计实际用键盘和触屏触发 tooltip/说明，核对完整文本、焦点可见、可关闭且不遮挡关键内容；若不存在可操作提示，报告未通过或未验证。
+- 阈值必须来自任务、用户或项目契约。检查容差本身是有限、非负且与其他选项无歧义；配置无效时测试输入失败。若项目断言 CLI 提供 `expect-pass` 与 `expect-fail` 等预期模式，应将它们定义为互斥参数。缺失、重复或同时指定都应报告参数错误，不能回退为通过。不得为了得到绿灯临时增大容差、改变数据或省略失败字段。
+- 对新增断言或量测器，用隔离的正确与缺陷样本确认两者结果不同。前置构建本来通过时不制造人为缺陷；可用已知夹具校准。输出每个判据的对象、输入/截图、结果和未验证原因。量测数据只能支持它实际覆盖的范围。
+
+本节定义验收契约，不表示分享包自带表格采集器或断言脚本。优先复用项目已有浏览器工具；真实交互仍需实际走读。明确视觉等价的基线、采集和 diff 判据使用 `csp-visual-parity`。
+
 以下读数用于定位视口和滚动归属，可在当前页面执行。用项目真实定位器选取实际的滚动面板和关键控件；数值只是证据，结合产品约束及交互判断。
 
 ```js
@@ -38,4 +52,20 @@ function readLayout(panel, control) {
 }
 ```
 
-来源：Qoder-Optimization [verify-ui-in-browser](https://github.com/liushikuan63/Qoder-Optimization/tree/9f39002a6e6713f1eb5c868ab61ad8608a1771a5/skills/verify-ui-in-browser)，MIT。
+来源：Qoder-Optimization [verify-ui-in-browser](https://github.com/liushikuan63/Qoder-Optimization/tree/9f39002a6e6713f1eb5c868ab61ad8608a1771a5/skills/verify-ui-in-browser)，MIT。表格量测完整性还吸收了 Qoder v0.3.9 [数据表格布局清单](https://github.com/liushikuan63/Qoder-Optimization/blob/a1d5bb98b54dee6b19f5609099930d34eeba398a/skills/verify-ui-in-browser/references/table-layout-checklist.md) 中的可迁移判据，并按 Codex 包已有浏览器/视觉分工改写。
+
+## Measurement integrity for data tables
+
+Use this section only when an affected route contains a data table or grid. Derive the table, dialog, tab, locale, theme, state and viewport from the changed behavior and actual routes. An ordinary page without a table does not need these table-specific checks. Keep product expectations separate from machine-measurable predicates. A threshold becomes binding only when the user or project has defined it.
+
+- Attach the page or route, table identity, state and capture conditions to each measurement. Validate the output schema, required fields, expected rows and columns, and the measured control scope. A missing field or required coordinate, an unexpected empty sample, a non-finite value such as `NaN` or `Infinity`, or a selector that identifies the wrong table is a measurement failure. It cannot count as zero difference or pass. An empty state passes only when it is an expected acceptance state with its own predicate.
+- Measure the object named by each predicate. Compare a header with cells in the same column. For button wrapping, measure only the visible button group inside the action cell. Do not include unrelated controls elsewhere in the row. A table without action buttons does not need the button-wrapping predicate and must not be reported as a measurement error for lacking buttons.
+- Declare explicitly whether fixed columns exist and record their positions. Missing declaration is unknown, not evidence that there are no fixed columns. Check overlap only when fixed columns exist. Record the real scroll container and whether it reached the far edge. Without `scrolledToEnd` evidence, fixed-column overlap is unverified. Measure visible content boundaries rather than substituting the whole cell boundary for a text boundary.
+- Follow logical `start` and `end` alignment for the page direction. Do not hard-code physical `left` and `right` for RTL. Compare positions only when valid text or element bounds were captured under matching conditions.
+- Compare an ellipsis or truncated value with its expected full text. A non-empty `title` alone does not prove that full content is available or reachable. Exercise the tooltip or help text with keyboard and touch according to the interaction design. Verify the full text, visible focus, dismissal and lack of obstruction. If no actionable disclosure exists, report failure or unverified status.
+- Thresholds must come from the task, user or project contract. Validate that tolerances are finite, non-negative and unambiguous with other options. Invalid settings fail as input. If a project assertion CLI offers modes such as `expect-pass` and `expect-fail`, those modes must be mutually exclusive. Missing, repeated or simultaneous mode options are argument errors and must not fall back to pass. Do not enlarge tolerances, change data or omit failing fields just to get a green result.
+- For a new measurement or assertion, use isolated known-good and defective samples to show that the predicate distinguishes them. Do not introduce an artificial defect when the existing build already passes. Report the measured object, input or screenshot, result and reason for anything unverified. Evidence supports only the checks it actually covers.
+
+This section defines an acceptance contract. The share pack does not include a table collector or assertion scripts. Reuse the project's browser tools where available and still exercise real interactions. Use `csp-visual-parity` for an explicit visual-equivalence baseline, capture and diff requirement.
+
+The methods are adapted from Qoder-Optimization [`verify-ui-in-browser`](https://github.com/liushikuan63/Qoder-Optimization/tree/9f39002a6e6713f1eb5c868ab61ad8608a1771a5/skills/verify-ui-in-browser), licensed under MIT. The measurement-integrity guidance also adapts portable predicates from Qoder v0.3.9's [data-table layout checklist](https://github.com/liushikuan63/Qoder-Optimization/blob/a1d5bb98b54dee6b19f5609099930d34eeba398a/skills/verify-ui-in-browser/references/table-layout-checklist.md), rewritten for this pack's browser-acceptance and visual-parity boundaries.

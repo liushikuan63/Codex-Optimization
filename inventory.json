@@ -244,6 +244,10 @@
       "zh": "后端服务边界",
       "en": "Backend service boundaries"
     },
+    "csp-benign-request-triage": {
+      "zh": "善意请求拒绝分诊",
+      "en": "Benign request triage"
+    },
     "csp-browser-acceptance": {
       "zh": "浏览器验收",
       "en": "Browser acceptance"

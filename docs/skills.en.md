@@ -14,6 +14,7 @@ Choose by task. Each link opens the installed entry, including both languages. I
 | [Task handoff and recovery](../skills/csp-task-handoff/SKILL.md) | Recover the workspace, verified results and next action on handoff. |
 | [Skill adoption](../skills/csp-skill-adoption/SKILL.md) | Review provenance, licensing, dependencies and discovery after installation. |
 | [Review and roll back learned practices](../skills/csp-learning-review/SKILL.md) | Decide when to retain a lesson and how to reverse it when counterexamples emerge. |
+| [Benign request triage](../skills/csp-benign-request-triage/SKILL.md) | Review a suspected over-refusal or an authorization/safety question affecting execution and complete the allowed part. Clear, allowed tasks proceed normally. |
 | [API contracts](../skills/csp-api-contracts/SKILL.md) | Check clients, pagination, errors and duplicate requests before changing an API. |
 | [Backend service boundaries](../skills/csp-backend-services/SKILL.md) | Trace ownership of timeouts, caches, retries and graceful shutdown. |
 | [Service integration and diagnosis](../skills/csp-service-integration/SKILL.md) | Separate connection, identity, protocol and business failures. |

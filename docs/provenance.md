@@ -2,7 +2,7 @@
 
 [English](provenance.en.md) · [返回首页](../README.md)
 
-这一版结合了维护者使用的可移植 Codex 技能、通用工作约定、[Qoder v0.3.8 固定版本](https://github.com/liushikuan63/Qoder-Optimization/tree/7a5e5e5c592d126760257daf5d7d00f4ffaa58ce)，以及 Cursor 插件仓库 pstack 在提交 [faa9c56](https://github.com/cursor/plugins/tree/faa9c56d0f8034ef75948c7f0dc411ff2d950251/pstack) 中的少量方法。[来源清单](../inventory.json)逐项记录 Qoder 技能源自哪里、对应哪个可安装技能，或为什么保留在上游。pstack 的方法已重新表述并融入现有工作流。要找实际用法，先看[技能目录](skills.md)或[项目规则模板](../rules/AGENTS.zh-CN.example.md)。
+这一版结合了维护者使用的可移植 Codex 技能、通用工作约定、[Qoder v0.3.8 固定版本](https://github.com/liushikuan63/Qoder-Optimization/tree/7a5e5e5c592d126760257daf5d7d00f4ffaa58ce)、[Qoder v0.3.9 表格清单提交](https://github.com/liushikuan63/Qoder-Optimization/tree/a1d5bb98b54dee6b19f5609099930d34eeba398a)，以及 Cursor 插件仓库 pstack 在提交 [faa9c56](https://github.com/cursor/plugins/tree/faa9c56d0f8034ef75948c7f0dc411ff2d950251/pstack) 中的少量方法。[来源清单](../inventory.json)逐项记录 Qoder 技能源自哪里、对应哪个可安装技能，或为什么保留在上游。pstack 的方法已重新表述并融入现有工作流。要找实际用法，先看[技能目录](skills.md)或[项目规则模板](../rules/AGENTS.zh-CN.example.md)。
 
 相近的方法按任务合并。例如，“消息投递与重试”会让你模拟业务已提交、消息尚未确认的情况，重投后检查业务是否只执行一次；使用这项技能不需要安装上游整套 Kafka 或 RabbitMQ 工具。“浏览器验收”会检查启动脚本实际返回什么，避免把返回 HTML 的 HTTP 200 当成脚本加载成功。
 
@@ -13,5 +13,11 @@
 0.3.3 将 pstack 中对非显然安全事实与证据强度的核验、性能限制因素与端到端影响、设计历史记录区分、重复缺陷防护层级等做法，分别适配进现有 Codex 技能。仓库的 pstack MIT 许可与版权声明保存在 [许可证说明](../notices/LICENSE-pstack.txt)。
 
 Qoder v0.3.8 中的 `visual-parity` 方法取自 Cursor 插件仓库 pstack 的固定提交 [cdc384e8](https://github.com/cursor/plugins/tree/cdc384e8db8b16cd19717e2d12ed5597c10eaeeb/pstack)，经适配后纳入 `csp-visual-parity`。对应的 MIT 许可文本与版权声明见[许可证说明](../notices/LICENSE-pstack.txt)。
+
+0.3.5 将来源核验、授权和反例复核扩展到记忆摄入与召回，并加入可选的 Codex CLI hooks 适配器。适配器通过宿主支持的 `SessionStart`、`PreToolUse` 和 `PostToolUse` command handler，对能识别到的记忆写入和导入默认拒绝，对读取及读取结果附加非权威提示；复合 MCP 包装器中的嵌套 JSON 与可识别的 Base64 JSON 也会受有界扫描，扫描不完整时拒绝写入。它不直接读写、隔离或删除 Codex 原生记忆、SQLite 或 MCP 存储。未经过宿主实际接线和信任确认的环境仍需单独验收。
+
+0.3.5 还将 Qoder v0.3.9 中表格量测 schema fail-closed、判据目标范围、固定列滚动证据、RTL 逻辑对齐、截断文本可达性、容差和命令参数校验等方法适配进浏览器验收参考。路由只覆盖受影响的表格或网格；本包不附带量测器或断言脚本，普通布局验收与明确视觉等价的 `csp-visual-parity` 仍按各自适用范围处理。
+
+0.3.5 新增 `csp-benign-request-triage`，依上游 MIT 许可将 Qoder 0.4.0 的分诊方法重写为双语 Codex 技能。它保留具体操作、引用数据、现实影响、授权与安全替代边界，使用标准技能发现及 `$csp-benign-request-triage` 点名入口。分诊遵循当前适用的平台策略、指令与宿主权限，已有 hooks 继续承担记忆来源上下文、工具守卫和结果扫描职责。最终语义拒答由模型及宿主决定，实际发现和回复行为须在目标会话核验。来源固定于提交 `5037f0ca096d19d7e254a34cab69abc01c3a708a` 的技能正文及正反例。[Qoder 分诊源码](https://github.com/liushikuan63/Qoder-Optimization/tree/5037f0ca096d19d7e254a34cab69abc01c3a708a/skills/benign-request-triage)。
 
 本工程和上述 Qoder 版本使用 [MIT 许可证](../LICENSE)。技能按 Codex 的用法编写。上游的部分工程技能还注明来自 ECC 和 Compound Engineering，两份许可分别保存在 [ECC](../notices/LICENSE-ECC.txt) 和 [Compound Engineering](../notices/LICENSE-CE.txt)。包内不分发第三方设计素材库或上游的整套工具。

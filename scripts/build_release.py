@@ -6,7 +6,10 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from check_coverage import ROOT, check_tree, check_zip
+if __package__:
+    from .check_coverage import ROOT, check_no_untracked_files, check_tree, check_zip
+else:
+    from check_coverage import ROOT, check_no_untracked_files, check_tree, check_zip
 
 
 def git(*args):
@@ -22,6 +25,10 @@ def main():
         parser.exit(1, f"Output already exists: {output}\n")
     if git("status", "--porcelain", "--untracked-files=no").strip():
         parser.exit(1, "Commit the reviewed tracked files before building the release.\n")
+    try:
+        check_no_untracked_files(ROOT)
+    except ValueError as exc:
+        parser.exit(1, f"{exc}\n")
     check_tree(ROOT)
     version = (ROOT / "VERSION").read_text("utf8").strip()
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:

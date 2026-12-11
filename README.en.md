@@ -13,6 +13,7 @@ No clone required. Download the ZIP and its matching `.sha256` file from the [la
 
 | Version | Highlights | Download |
 | --- | --- | --- |
+| 0.3.5 | Memory intake, retrieval and store-handling boundaries; Codex hooks for write and import denial and read scanning; on-demand benign request triage; fail-closed measurements for affected data tables | [ZIP](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.5/Codex-Optimization-v0.3.5.zip) · [Release notes](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.5) |
 | 0.3.4 | Baseline and difference checks for migrations with an explicit visual-equivalence requirement | [ZIP](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.4/Codex-Optimization-v0.3.4.zip) · [Release notes](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.4) |
 | 0.3.3 | A user-journey index, scoped live checks and drift-repair re-verification for cross-module and high-risk changes | [ZIP](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.3/Codex-Optimization-v0.3.3.zip) · [Release notes](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.3) |
 | 0.3.2 | Read-only checks for installed skills, version and conflicts, plus bilingual delivery and browser acceptance guidance | [ZIP](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.2/Codex-Optimization-v0.3.2.zip) · [Release notes](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.2) |
@@ -23,11 +24,12 @@ No clone required. Download the ZIP and its matching `.sha256` file from the [la
 
 | Component | Count | When to use it |
 | --- | ---: | --- |
-| [Skills](docs/skills.en.md) | 33 | Choose a workflow for a task, such as reviewing a migration, diagnosing a loading page or testing a release |
+| [Skills](docs/skills.en.md) | 34 | Choose a workflow for a task, such as reviewing a migration, diagnosing a loading page or testing a release |
 | [Project rules](rules/README.en.md) | 22, in both languages | Choose standing team agreements for the project's `AGENTS.md` |
 | [MCP examples](mcp/README.en.md) | 2 | Look up current OpenAI or third-party library documentation |
+| [Codex hooks adapter](hooks/codex-memory-safety.config.toml) | 3 events | Connect SessionStart, PreToolUse and PostToolUse in Codex CLI |
 
-The three parts work independently. The installer adds skills. Each project chooses its rules, and each user configures the MCP connections they want.
+Skills, rules, MCP examples and the hooks adapter work independently. The installer adds skills. Each project chooses its rules, and each user configures MCP connections and hooks.
 
 ## Get started
 
@@ -43,6 +45,6 @@ Open a new Codex session in that project and try: “Use $csp-plan-review to fin
 
 ## Requirements and limits
 
-The installer needs Python 3.12 or later. Only the screenshot crop tool needs Pillow. The [install guide](docs/install.en.md) covers account-wide installation, upgrades, conflicts and removal. See [sources and scope](docs/provenance.en.md) for what was adapted from Qoder and what still needs the original tool.
+The installer and hooks adapter need Python 3.12 or later. Only the screenshot crop tool needs Pillow. The [install guide](docs/install.en.md) covers account-wide installation, upgrades, conflicts and removal, and the real Codex CLI hook setup. See [sources and scope](docs/provenance.en.md) for what was adapted from Qoder and what still needs the original tool.
 
 [Development and testing](docs/development.en.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE). This is an independent project, not an official OpenAI distribution.

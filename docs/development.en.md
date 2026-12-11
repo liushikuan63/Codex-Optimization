@@ -11,7 +11,7 @@ python -m pip install -r requirements-visual.txt
 python -m unittest discover -s tests -v
 ```
 
-The tests run installs, removals, read-only verification and link checks in temporary projects. Check skill discovery and project instructions separately in Codex. For MCP, make a real documentation query: appearing in the connection list only shows that the server is configured.
+The tests run installs, removals, read-only verification, link checks and Codex hook JSON fixtures in temporary projects. The hooks adapter only reads standard input and never opens active memory or SQLite. `--help` does not load `config.toml`, so it cannot verify hook configuration. For host verification, use an isolated `CODEX_HOME`, start a new session in a temporary project, then confirm `SessionStart`, a read warning and a write denial. Check skill discovery, project instructions and a real MCP documentation query separately. Appearing in a list only shows registration.
 
 ## Writing the guides
 
@@ -26,7 +26,7 @@ python -X utf8 scripts/check_coverage.py --upstream /path/to/Qoder-Optimization
 python -X utf8 scripts/build_release.py --output Codex-Optimization.zip
 ```
 
-Build into a new output path. The command checks the file list and contents inside the ZIP. CI runs the checks on Windows and Linux; the release workflow also compares the current upstream branch. Install the ZIP into a clean project and run `verify` to confirm the receipt and files. Separately confirm Codex discovers its skills and reads each chosen rule template before publishing.
+Build into a new output path. The builder archives only the reviewed `HEAD` and refuses tracked changes or non-ignored untracked files, so a hook that has not entered the commit cannot silently disappear from the ZIP. It does not stage, commit or remove files. The command checks the file list and contents inside the ZIP. CI runs the checks on Windows and Linux; the release workflow also compares the current upstream branch. Install the ZIP into a clean project and run `verify` to confirm the receipt and files. Separately confirm Codex discovers its skills and reads each chosen rule template before publishing.
 
 ## Troubleshooting
 

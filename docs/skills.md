@@ -14,6 +14,7 @@
 | [长任务交接与恢复](../skills/csp-task-handoff/SKILL.md) | 接手任务时核对工作区、已验证结果和下一步。 |
 | [维护技能集合](../skills/csp-skill-adoption/SKILL.md) | 审查来源、许可、依赖与安装后的技能发现。 |
 | [经验采纳与回退](../skills/csp-learning-review/SKILL.md) | 决定何时保留经验，以及发现反例时怎样撤销。 |
+| [善意请求拒绝分诊](../skills/csp-benign-request-triage/SKILL.md) | 疑似误拒绝或授权/安全边界影响可执行性时，核对具体操作并完成允许部分。明确允许的任务照常执行。 |
 | [接口契约](../skills/csp-api-contracts/SKILL.md) | 改接口时检查旧客户端、分页、错误和重复请求。 |
 | [后端服务边界](../skills/csp-backend-services/SKILL.md) | 找出超时、缓存、重试或优雅关闭的负责人。 |
 | [服务集成与故障定位](../skills/csp-service-integration/SKILL.md) | 区分连接、身份、协议与业务结果的故障。 |
