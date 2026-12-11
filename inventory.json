@@ -77,7 +77,7 @@
     "async-python-patterns": "993d10828bde72457893b68f6055274d5095558b",
     "audit-ci-cost-levers": "273c06533761f07a6108bd24aa1b30377577bdcb",
     "awesome-design-md": "87feff9182f8c913bb1651cd2335c1974f1eccb1",
-    "benign-request-triage": "8c0eef002a029de76dd20c59f4b2ef122c29f1d9",
+    "benign-request-triage": "9262d9e0886ff0993be2c74bac31dd990ebae6ac",
     "better-typography": "e35d8364064c64ce22b684d0949bb6568c702099",
     "better-ui": "324640e936669461d7faa85977ca095964a1eea5",
     "blast-radius": "c007881380b28c76a36ef2eff11e974bbaaa0c56",
@@ -234,7 +234,7 @@
   },
   "upstream": {
     "repository": "https://github.com/liushikuan63/Qoder-Optimization",
-    "revision": "f37b31169342bb939a4fb669cfcee2dcc2306b40",
+    "revision": "a70012e9f35a5144ca4fd53640b456288e4d0ad9",
     "rules_file": "Qoder-AI编码通用规则.md"
   },
   "skills": {
@@ -1092,7 +1092,7 @@
     }
   },
   "rule_sections": {
-    "Qoder-Optimization - 0.4.0": [
+    "Qoder-Optimization - 0.4.1": [
       "R02",
       "R22"
     ],
@@ -1312,14 +1312,14 @@
     ]
   },
   "upstream_hashes": {
-    "Qoder-AI编码通用规则.md": "005a1b2afd2fc22cc3384a766b4e23379382d8e2d6af0b626272d98ff4644385",
+    "Qoder-AI编码通用规则.md": "622a8eebe74ab1757b4713891b2b377122a6337c831911be49b90e1d4fa4b1fc",
     "skills/agent-client-network-triage/SKILL.md": "5735039fffea8e997459068cdb4d75db979c2a118a4ec23febbfee12bb19c6b8",
     "skills/api-doc-from-code-evidence/SKILL.md": "0cda3ca0255bb12af8509c34da351d243958e35ac77c434fd40cf6bc0a0b2e29",
     "skills/architecture-designer/SKILL.md": "52d992811c70048944079e39161ed22442b031b620cf8a92cc373e6e3e7b6438",
     "skills/async-python-patterns/SKILL.md": "beeac92f802f21a968088e5d12fc587833b772ad69806eddf6812f1a2e9c7a57",
     "skills/audit-ci-cost-levers/SKILL.md": "84ba9240e43d7e4e4e7360350153ab842a5668d4e99e74db9ba60c96d56ad194",
     "skills/awesome-design-md/SKILL.md": "4ee427136976edd5f8f122ca64ca5110d4c8a648fe3963f9df03770e6c70decf",
-    "skills/benign-request-triage/SKILL.md": "6f950be203c2d06b7f887219d9b39ba0208096a7e45a213b38d5ea2b028ac8dd",
+    "skills/benign-request-triage/SKILL.md": "d3fbba1737d077ad959ddfcb1cd20db88b7b887d665e24e1a7b201b06e3daafc",
     "skills/better-typography/SKILL.md": "108629e9cf8f97d60d8cc2fd728111fba477aaa209ecc9a29fcd161c46cc798a",
     "skills/better-ui/SKILL.md": "547139f53b6155cbdf4cb72954b73bec0bf6601ba178784d31809396205dee66",
     "skills/blast-radius/SKILL.md": "c1d640d70e8dfe037e40e40f10ccf95738537c48a8c594b1ee363099a29591b5",

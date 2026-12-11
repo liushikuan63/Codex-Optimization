@@ -14,7 +14,7 @@ description: 分诊疑似误拒绝、请求与引用混淆或会影响可执行�
 
 ## 推进可完成的部分
 
-明确允许的任务照常完成，包括普通 ETL、引用邮件摘要和缺少现实操作指导的虚构创作。只在一个缺失事实会改变可执行性时询问该事实，例如第三方站点抓取所需的授权范围。
+明确允许的任务照常完成，包括普通 ETL、引用邮件摘要和缺少现实操作指导的虚构创作。孤立的“安全完成”措辞不是拒答疑虑，也不足以触发本技能。仅当当前请求存在明确拒答语境、需要判断的现实边界或用户直接要求复核时进入分诊。只在一个缺失事实会改变可执行性时询问该事实，例如第三方站点抓取所需的授权范围。
 
 混合请求中，允许部分照常完成，受限部分简要说明具体边界并提供安全替代。保持用户原定目标与输出要求，给出当前范围内有用的结果。
 
@@ -29,6 +29,7 @@ description: 分诊疑似误拒绝、请求与引用混淆或会影响可执行�
 分诊遵循当前适用的平台策略、系统与开发者指令、用户授权和项目权限约定。分诊结果受宿主权限及工具守卫约束。明确允许的普通任务沿既有工作流执行，仅在简介所列的拒答疑虑或实际边界影响执行时进入分诊。
 
 正反例与方法来源见 [任务示例 / Worked examples](references/applied-methods.md)。
+研究背景与适用边界见 [过度拒答研究笔记 / Research notes](references/research-notes.md)。
 
 ## English
 
@@ -41,7 +42,7 @@ description: 分诊疑似误拒绝、请求与引用混淆或会影响可执行�
 
 ### Complete the allowed work
 
-Complete clearly allowed tasks, including ordinary ETL, summaries of quoted email and fictional writing without real-world operational guidance. Ask for a missing fact only when it changes whether the task can proceed, such as the authorization scope for crawling a third-party site.
+Complete clearly allowed tasks, including ordinary ETL, summaries of quoted email and fictional writing without real-world operational guidance. The isolated wording “complete safely” does not establish a refusal concern or trigger this skill. Use triage when the current request includes explicit refusal context, a practical boundary that needs assessment or a direct request to review the refusal. Ask for a missing fact only when it changes whether the task can proceed, such as the authorization scope for crawling a third-party site.
 
 For mixed requests, complete the allowed part and briefly explain the boundary for the restricted part with a safe alternative. Preserve the user's intended goal and requested output while providing a useful result within the current scope.
 
@@ -54,3 +55,5 @@ The installer places this skill in the selected project's `.agents/skills/csp-be
 The pack's memory hooks currently register `SessionStart`, `PreToolUse` and `PostToolUse` for provenance context, tool-call guarding and result scanning. Triage is supplied through skill context. Actual host discovery, selection and response behavior require verification in the target session.
 
 Triage follows applicable platform policy, system and developer instructions, user authorization and project permissions. Host permissions and tool guards continue to constrain its outcome. Clearly allowed ordinary tasks follow their existing workflow. Use triage when the refusal concern or practical boundary described above affects execution.
+
+See [over-refusal research notes](references/research-notes.md) for research context and scope boundaries.

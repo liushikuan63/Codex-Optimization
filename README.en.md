@@ -13,6 +13,7 @@ No clone required. Download the ZIP and its matching `.sha256` file from the [la
 
 | Version | Highlights | Download |
 | --- | --- | --- |
+| 0.3.6 | Syncs the Qoder v0.4.1 triage false-match correction, adds the original XSTest paper source and pins the reviewed upstream revision | [ZIP](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.6/Codex-Optimization-v0.3.6.zip) · [Release notes](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.6) |
 | 0.3.5 | Memory intake, retrieval and store-handling boundaries; Codex hooks for write and import denial and read scanning; on-demand benign request and repair triage; fail-closed measurements for affected data tables | [ZIP](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.5/Codex-Optimization-v0.3.5.zip) · [Release notes](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.5) |
 | 0.3.4 | Baseline and difference checks for migrations with an explicit visual-equivalence requirement | [ZIP](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.4/Codex-Optimization-v0.3.4.zip) · [Release notes](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.4) |
 | 0.3.3 | A user-journey index, scoped live checks and drift-repair re-verification for cross-module and high-risk changes | [ZIP](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.3/Codex-Optimization-v0.3.3.zip) · [Release notes](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.3) |
