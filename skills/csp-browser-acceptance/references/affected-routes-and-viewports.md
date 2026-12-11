@@ -18,6 +18,8 @@
 
 ## 数据表格的量测完整性 | Table-specific measurement checks
 
+使用 Qoder schema v3 时，从独立来源声明预期页面、表名以及行列索引，再与实测集合比较。只有内联 coverage 或未采集到滚动窗口，覆盖结论为 `INCONCLUSIVE`。新增或移动控件还需在真实视口检查其相对同组控件的位置、邻近内容有无遮挡，并保留截图或坐标。
+
 只在受影响入口包含数据表格或网格时使用本节。先从路由和真实状态确定要检查的表格、弹窗、页签、语言、主题和视口。没有表格的普通页面验收不需要执行表格判据。把产品约定与机器可测条件分开，只有用户或项目已有的要求才成为阈值。
 
 - 量测必须带页面/路由、表格身份、状态和采集条件。核对输出 schema、必需字段、预期列/行及控件范围。缺失字段、必需坐标缺失、非有限数值（NaN、Infinity）、空的非预期样本或不匹配的表格选择器是量测失败，不能当作零差异或通过。空态只有在它本身是预期验收状态并有对应判据时才可通过。
@@ -55,6 +57,8 @@ function readLayout(panel, control) {
 来源：Qoder-Optimization [verify-ui-in-browser](https://github.com/liushikuan63/Qoder-Optimization/tree/9f39002a6e6713f1eb5c868ab61ad8608a1771a5/skills/verify-ui-in-browser)，MIT。表格量测完整性还吸收了 Qoder v0.3.9 [数据表格布局清单](https://github.com/liushikuan63/Qoder-Optimization/blob/a1d5bb98b54dee6b19f5609099930d34eeba398a/skills/verify-ui-in-browser/references/table-layout-checklist.md) 中的可迁移判据，并按 Codex 包已有浏览器/视觉分工改写。
 
 ## Measurement integrity for data tables
+
+For Qoder schema v3, declare the expected page, table name and row and column indexes independently of the capture, then compare the sets. Inline coverage alone or a missing scroll window leaves coverage `INCONCLUSIVE`. For a moved control, inspect its position within its group and any overlap with adjacent content in the actual viewport. Retain a screenshot or coordinates. [Qoder v0.4.0 measurement contract](https://github.com/liushikuan63/Qoder-Optimization/blob/150c86a1d099911ccb38c83b002cee8ce2d2890d/skills/verify-ui-in-browser/scripts/measurement-contract.cjs)
 
 Use this section only when an affected route contains a data table or grid. Derive the table, dialog, tab, locale, theme, state and viewport from the changed behavior and actual routes. An ordinary page without a table does not need these table-specific checks. Keep product expectations separate from machine-measurable predicates. A threshold becomes binding only when the user or project has defined it.
 

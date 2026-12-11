@@ -205,6 +205,21 @@ class CoverageTest(unittest.TestCase):
             with self.subTest(example=phrase):
                 self.assertIn(phrase, examples)
 
+    def test_repair_contract_keeps_authorized_recovery_and_caller_acceptance(self):
+        skill = (self.root / "skills/csp-repair-contract/SKILL.md").read_text("utf8")
+        chinese, english = skill.split("## English", 1)
+        self.assertIn("根因待查时，可以先执行已获授权的可逆恢复并验证效果", chinese)
+        self.assertIn("从受影响的正常入口验证修复", chinese)
+        self.assertIn("用户只要求审查时", chinese)
+        self.assertIn("An authorized, reversible recovery can proceed while the cause is under investigation", english)
+        self.assertIn("observe the result at the affected consumer", english)
+        self.assertIn("For review-only work", english)
+        examples = (self.root / "skills/csp-repair-contract/references/applied-methods.md").read_text("utf8")
+        self.assertIn("150c86a1d099911ccb38c83b002cee8ce2d2890d/skills/repair-contract", examples)
+        self.assertIn("MIT", examples)
+        for rule_file in ("rules/AGENTS.zh-CN.example.md", "rules/AGENTS.en.example.md"):
+            self.assertIn("$csp-repair-contract", (self.root / rule_file).read_text("utf8"))
+
     def test_triage_source_revision_and_license_are_pinned_in_both_languages(self):
         source = "https://github.com/liushikuan63/Qoder-Optimization/tree/5037f0ca096d19d7e254a34cab69abc01c3a708a/skills/benign-request-triage"
         for relative in (

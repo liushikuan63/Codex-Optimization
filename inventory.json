@@ -77,8 +77,9 @@
     "async-python-patterns": "993d10828bde72457893b68f6055274d5095558b",
     "audit-ci-cost-levers": "273c06533761f07a6108bd24aa1b30377577bdcb",
     "awesome-design-md": "87feff9182f8c913bb1651cd2335c1974f1eccb1",
-    "better-typography": "f1fed0e468e5d8608c0c44144b5018d92997d132",
-    "better-ui": "644eafec47bc44f0ebd78876217dcc57fff1e2ab",
+    "benign-request-triage": "8c0eef002a029de76dd20c59f4b2ef122c29f1d9",
+    "better-typography": "e35d8364064c64ce22b684d0949bb6568c702099",
+    "better-ui": "324640e936669461d7faa85977ca095964a1eea5",
     "blast-radius": "c007881380b28c76a36ef2eff11e974bbaaa0c56",
     "byok-model-retry": "16158b22ef76549b658960fbb51cb3d825fc1040",
     "casebook-outbound-docs": "4d5f68b5ab55f5491fa37cc2097014d4b426c705",
@@ -113,13 +114,13 @@
     "fastapi-templates": "87c553f9f78dd6ccd352572058b947886d0b9052",
     "fatjar-redeploy-verification": "5ea46bed4a0c86a8dbdc0699ba05bb95d8fd8ba0",
     "foreign-subsystem-reuse-probe": "1f9f61642b5edb6a58551f4991e845c62c478590",
-    "frontend-design-ui-ux": "38eef54b9f88bcda530bb7a0c3e932119839000f",
+    "frontend-design-ui-ux": "2cb0c238a115b35df2033c8ad39547968795052d",
     "frontend-development": "71b249e9e6ff74279ef29fdb9e301120e4a9183e",
     "game-designer-toolkit": "1de58042dc176300542686ae307bbf1743df4e84",
     "game-numeric-design": "ba37726aace67f3b2339e6b771553d59df017f4e",
     "generated-artifact-content-audit": "0eb82400c25c539b985721a5af416709a00276d4",
     "github-accelerator": "4466d9af23dd5857f1805e05dbcf1e8d5adfcf85",
-    "global-config-smoke-runner": "d553c4b5b017c0fbae969e342749069d4e87c0bf",
+    "global-config-smoke-runner": "68f24c3ff9efccb9c2d2b303a7421c7ac22034b9",
     "goal-driven-execution": "3618bebddaf75e8192d5df8d43cf83acdde5f456",
     "headless-spa-screenshot": "d7c58b7cdf88752edb882f00a0fc7c9611b05879",
     "hid-device-protocol-probe": "fc361d39ed7f7425dc96b78deb966a6ccb7838ff",
@@ -188,6 +189,7 @@
     "release-asset-resumable-verify": "b97631a224a928a34747731f81980c4f4e7433d7",
     "remote-control-plane-review": "d5fc878872185700bd6cb5f46d6d2f4c9c90c574",
     "remote-readonly-forensics": "b5ebc61cbbb06ba09782ea063f1ff825a5ee4303",
+    "repair-contract": "6b170d65dde733df5af5bb90831378c60397dc61",
     "report-demo-data-seeding": "2cfd85755360c9d2201a67a982cc44531d7954dd",
     "responsive-craft": "d4b81fa96605e7b58c0ad781803c9edc2cf35f68",
     "rule-enforcement-effectiveness-audit": "9879c9da2705c0e6192b7a10e9b8333db13020df",
@@ -218,12 +220,12 @@
     "typescript-pro": "5685ff609f61f8fcdd250a5d63b932075a72b203",
     "umi3-to-umi4-upgrade": "5dca92091f6747c086511235632467fc8e10a2d5",
     "user-side-deploy-verify": "d865c7e514528f50cfdf068859fb895f25c2e4ef",
-    "verify-before-claim": "5a031fa75e9ad9b113f94045ed924e0b1918286e",
-    "verify-ui-in-browser": "a392eaa7316143154742a19c04bd5556ba5b66f4",
+    "verify-before-claim": "e9043db44e9ddf22d217edc5e2326c99bfc6357b",
+    "verify-ui-in-browser": "a1cad8b9c4fd0447ca7c927e065f5eda4b557c35",
     "verify-windows-cmd-tool": "7b833c0e18dacbe0164dde770e24e425e4df8273",
     "versioned-workspace-freshness-audit": "76acbeeae6556c30631569e7beec885adc94e26d",
     "vibecoding-doc": "471d5a54cde79d6786b7bf36b8d9935011582b4a",
-    "visual-parity": "778f5c889709d3e989720fc5e3ef318136e7fc31",
+    "visual-parity": "58c31dc7ee63fdeb408544de17ddfcae06148b11",
     "vue-expert": "0036ba0ff4ed8742075628d0cec5a36a229f994c",
     "wechat-miniprogram-dev": "60ec3cbdc6369bdfc275bdda1bc98f6267d4c08c",
     "why-from-record": "981c68fc1cda392224084b9c6c70850d96bc9406",
@@ -232,7 +234,7 @@
   },
   "upstream": {
     "repository": "https://github.com/liushikuan63/Qoder-Optimization",
-    "revision": "7a5e5e5c592d126760257daf5d7d00f4ffaa58ce",
+    "revision": "f37b31169342bb939a4fb669cfcee2dcc2306b40",
     "rules_file": "Qoder-AI编码通用规则.md"
   },
   "skills": {
@@ -327,6 +329,10 @@
     "csp-relational-queries": {
       "zh": "关系数据库查询",
       "en": "Relational queries"
+    },
+    "csp-repair-contract": {
+      "zh": "修复分诊与验收",
+      "en": "Repair triage and acceptance"
     },
     "csp-runtime-rollout": {
       "zh": "服务与客户端升级",
@@ -441,6 +447,10 @@
     "awesome-design-md": {
       "kind": "adapted",
       "target": "csp-ui-design-review"
+    },
+    "benign-request-triage": {
+      "kind": "adapted",
+      "target": "csp-benign-request-triage"
     },
     "better-typography": {
       "kind": "adapted",
@@ -906,6 +916,10 @@
       "reason_zh": "流程固定使用 plink/SSH 读取远端日志；远程目标、凭据和访问授权须按各任务分别确认。",
       "reason_en": "It prescribes plink/SSH access to remote logs. Target hosts, credentials and read access must be established per task."
     },
+    "repair-contract": {
+      "kind": "adapted",
+      "target": "csp-repair-contract"
+    },
     "report-demo-data-seeding": {
       "kind": "upstream-only",
       "reason_zh": "该造数流程耦合到上游报表 schema 和聚合语义；通用验收技能只在任务需要时使用隔离夹具。",
@@ -1078,7 +1092,7 @@
     }
   },
   "rule_sections": {
-    "Qoder-Optimization - 0.3.8": [
+    "Qoder-Optimization - 0.4.0": [
       "R02",
       "R22"
     ],
@@ -1298,15 +1312,16 @@
     ]
   },
   "upstream_hashes": {
-    "Qoder-AI编码通用规则.md": "85c7d007b895264212369a661c95cc0b7d6d93b5cf6ea54ac7dd613474051248",
+    "Qoder-AI编码通用规则.md": "005a1b2afd2fc22cc3384a766b4e23379382d8e2d6af0b626272d98ff4644385",
     "skills/agent-client-network-triage/SKILL.md": "5735039fffea8e997459068cdb4d75db979c2a118a4ec23febbfee12bb19c6b8",
     "skills/api-doc-from-code-evidence/SKILL.md": "0cda3ca0255bb12af8509c34da351d243958e35ac77c434fd40cf6bc0a0b2e29",
     "skills/architecture-designer/SKILL.md": "52d992811c70048944079e39161ed22442b031b620cf8a92cc373e6e3e7b6438",
     "skills/async-python-patterns/SKILL.md": "beeac92f802f21a968088e5d12fc587833b772ad69806eddf6812f1a2e9c7a57",
     "skills/audit-ci-cost-levers/SKILL.md": "84ba9240e43d7e4e4e7360350153ab842a5668d4e99e74db9ba60c96d56ad194",
     "skills/awesome-design-md/SKILL.md": "4ee427136976edd5f8f122ca64ca5110d4c8a648fe3963f9df03770e6c70decf",
-    "skills/better-typography/SKILL.md": "3a4cebc4f2f853aaf689c3a9520fcac14f435591b4502c34b0c35ba3f899c367",
-    "skills/better-ui/SKILL.md": "5d9e8d64c2c9ee386cab1f7e760de85a3884a2c2a221d6b377948e5c7537ef09",
+    "skills/benign-request-triage/SKILL.md": "6f950be203c2d06b7f887219d9b39ba0208096a7e45a213b38d5ea2b028ac8dd",
+    "skills/better-typography/SKILL.md": "108629e9cf8f97d60d8cc2fd728111fba477aaa209ecc9a29fcd161c46cc798a",
+    "skills/better-ui/SKILL.md": "547139f53b6155cbdf4cb72954b73bec0bf6601ba178784d31809396205dee66",
     "skills/blast-radius/SKILL.md": "c1d640d70e8dfe037e40e40f10ccf95738537c48a8c594b1ee363099a29591b5",
     "skills/byok-model-retry/SKILL.md": "e852fa8f5871c90ad31d1f1f19a27402200934c7046aab6f3bcc6de3480bc94a",
     "skills/casebook-outbound-docs/SKILL.md": "4f954f51b42c7859eccb5ad2911a0e9c8e065d31d6c6591a8e579f9ff8696ef9",
@@ -1349,7 +1364,7 @@
     "skills/game-numeric-design/SKILL.md": "df8a6f496b3bb0ddb7c94ebd40e49346ff8726e171266d123dd655f6a42e33b3",
     "skills/generated-artifact-content-audit/SKILL.md": "053acb05ba04b655a47bc509a7521500e920547c85c4067f4a78b9fbbb39d9b5",
     "skills/github-accelerator/SKILL.md": "70e2eedd8d97426ff38dc18295e7ea938c47e293e998dfbacea32c4ffe0dfe48",
-    "skills/global-config-smoke-runner/SKILL.md": "542e62a804c1c9c3ae040ed59eb58eb9852d26b0dcb300dfdb2299b1c9d68b62",
+    "skills/global-config-smoke-runner/SKILL.md": "53d62ae17a75fc0b5e7034c5b3f7d5c5b9389bd7b9ac9c0ebe5028893be7b278",
     "skills/goal-driven-execution/SKILL.md": "ea8b08c3bb29db834ed9d01c1459b6b634407aa0fc76a0dc98824b5934f6923b",
     "skills/headless-spa-screenshot/SKILL.md": "b366ebdcee7abeb961903733ccc2acd908b5e7eebc3046dce625089ee1d4b3dc",
     "skills/hid-device-protocol-probe/SKILL.md": "1c7365899ffc889760f04d521b8bddd18a0d9a69614e0e24f3747f63ee3a10b8",
@@ -1442,6 +1457,7 @@
     "skills/release-asset-resumable-verify/SKILL.md": "aaeb78f8981b985af3f3e8126a0e49683c87a991acde13d3bd923179822facdf",
     "skills/remote-control-plane-review/SKILL.md": "3c58a713c6c30757221263cb164869af2aa887b8499fca0d583a6dc278df08bb",
     "skills/remote-readonly-forensics/SKILL.md": "7ffe0721bb14c5bdf6494c4661e2c61ba19c84376cdec6ee075f05ae2e2aeab2",
+    "skills/repair-contract/SKILL.md": "9e0c8b86388d19883df16ac4706dce266d2c2c3867ba6b63d1fe2a56f163067d",
     "skills/report-demo-data-seeding/SKILL.md": "5f524d831aa79a0f0c69bbb8d6aca3e047ac571729ee34631906a0bb8876bbf9",
     "skills/responsive-craft/SKILL.md": "dba4e624a7c9d57a89c9a02f836a4babaa24d05a659dec30b829114a3a938657",
     "skills/rule-enforcement-effectiveness-audit/SKILL.md": "6c576f8fc44c63afbf62aa7196f65da797bff95f18a3859c440c5b8fd8b0bc37",
@@ -1485,14 +1501,14 @@
     "skills/typescript-pro/SKILL.md": "a029af9546e0a9802d56584651fd6b30820cc3fb191e8da4eddf11428c36c1b2",
     "skills/umi3-to-umi4-upgrade/SKILL.md": "83e1ca1a275dff81f6944b5c674e6360927b23e3c3d0765416148581df209fc6",
     "skills/user-side-deploy-verify/SKILL.md": "bc3585143cbe245dda2aecb9f0e7c0482c09ea264387aeab4e646b535d40ff5d",
-    "skills/verify-before-claim/SKILL.md": "26a3499ca8491bc7be5c7c8187d3547bf8df657fa17e5ced9435a9a858a7bc19",
-    "skills/verify-ui-in-browser/SKILL.md": "788c451e53bb6d7c8a304f3293588ba08e4d1eb8b0e396029588a78c4685f9d3",
+    "skills/verify-before-claim/SKILL.md": "e812639f2a73a3f659abf00b756e0eedfd2f4c4480dbb78376ef68b0fb65e97c",
+    "skills/verify-ui-in-browser/SKILL.md": "3682ccba72daf641022bf2db5fc6fe392ceb6d56b0ba6f883b1c383c0e837ae3",
     "skills/verify-windows-cmd-tool/SKILL.md": "4f240ffe4b1d6f791457cf6a46a052c361192e172e24b02f50fe04e165eab77e",
     "skills/versioned-workspace-freshness-audit/SKILL.md": "8b0bdac93de17f3dd63984cefd611416dbf742b8c518d923032aed13b1d23688",
     "skills/vibecoding-doc/SKILL.md": "8ae1562ccb2ab48acbd7aa31c902587ddbe2661c69dc87d89162d992b0fb916f",
     "skills/vibecoding-doc/references/vibe-coding-workflow/SKILL.md": "7886486cb1c5fd031d7f1ff70839459cd886d82d60e96cf1e56088645b5bc328",
     "skills/vibecoding-doc/references/vibecoding-batch-append/SKILL.md": "a1c473b346bb078dced8c1be73ee13d2abcf756b0a98e4a0fae8e803d202845d",
-    "skills/visual-parity/SKILL.md": "acef93a7ac199e1184370496824f8b2dc50dc935f6a48646809ad0a784512657",
+    "skills/visual-parity/SKILL.md": "07bde5b7ae2f71fc945da52acddef34de0b58e6915ddccc944d7a1f4f4df389b",
     "skills/vue-expert/SKILL.md": "9290c717dd57e6e818d7a153930974d3704a0dc775ab90e573f20d36d7976793",
     "skills/wechat-miniprogram-dev/SKILL.md": "ed7d9fbb01c4e5a1ecda27ed57b798beb9350177484bb1b1779ada7638fde372",
     "skills/why-from-record/SKILL.md": "46bd8c0c9931e2bb8ba797cdfa246e575bf48f95c698eb7e2d4c1b4af245236b",

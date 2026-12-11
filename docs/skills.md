@@ -7,6 +7,7 @@
 | 技能 | 何时使用 |
 | --- | --- |
 | [用反例评审开发方案](../skills/csp-plan-review/SKILL.md) | 审查迁移方案，找出测试能通过但需求仍会失败的例子。 |
+| [修复分诊与验收](../skills/csp-repair-contract/SKILL.md) | 定位故障或回归，选择授权内的恢复方式，从实际调用方验收修复。 |
 | [产品需求与架构决策](../skills/csp-product-specs/SKILL.md) | 把需求写成可观察的结果，记录产品和架构取舍。 |
 | [维护既有 Vibecoding 任务包](../skills/csp-vibecoding-batch/SKILL.md) | 为已有任务包追加批次，检查依赖、索引和验收。 |
 | [专注协作](../skills/csp-focused-collaboration/SKILL.md) | 在长任务里明确一个可执行的下一步。 |

@@ -40,6 +40,8 @@ Trace the real call path and cause before making the smallest complete fix. Foll
 
 ## R10 · Diagnosis
 
+When selecting a repair scope, identify the authorized recovery options and the callers that must see the fix. Use `$csp-repair-contract` when those choices need investigation.
+
 Keep the first failure, version, environment, command and minimal input. When relevant project notes exist, look for similar cases by version, error text and scenario, then recheck against current evidence. Vary one important condition at a time and use a control to distinguish cause from coincidence. Change approach after repeated identical failures; a green retry alone is inconclusive.
 
 ## R11 · Verification

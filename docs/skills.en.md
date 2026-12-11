@@ -7,6 +7,7 @@ Choose by task. Each link opens the installed entry, including both languages. I
 | Skill | When to use it |
 | --- | --- |
 | [Plan review](../skills/csp-plan-review/SKILL.md) | Find a migration or design that could pass its tests while failing the requirement. |
+| [Repair triage and acceptance](../skills/csp-repair-contract/SKILL.md) | Scope a repair or reversible recovery and verify the observed result at the affected caller. |
 | [Product requirements and architecture decisions](../skills/csp-product-specs/SKILL.md) | Write observable requirements and record product and architecture decisions. |
 | [VibeCoding task batches](../skills/csp-vibecoding-batch/SKILL.md) | Add a batch to an existing plan and check dependencies, links and acceptance. |
 | [Focused collaboration](../skills/csp-focused-collaboration/SKILL.md) | Choose a concrete next action when a task is hard to start or resume. |

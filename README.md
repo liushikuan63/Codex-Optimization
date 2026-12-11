@@ -13,7 +13,7 @@
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
-| 0.3.5 | 记忆摄入、召回与存储处置边界；Codex hooks 写入与导入拒绝、读取扫描；按需善意请求分诊；受影响数据表格的 fail-closed 量测约定 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.5/Codex-Optimization-v0.3.5.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.5) |
+| 0.3.5 | 记忆摄入、召回与存储处置边界；Codex hooks 写入与导入拒绝、读取扫描；按需误拒分诊与修复分诊；受影响数据表格的 fail-closed 量测约定 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.5/Codex-Optimization-v0.3.5.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.5) |
 | 0.3.4 | 明确视觉等价迁移的基线与差异对照 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.4/Codex-Optimization-v0.3.4.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.4) |
 | 0.3.3 | 跨模块/高风险改动的用户旅程索引、范围实测与漂移修正复验 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.3/Codex-Optimization-v0.3.3.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.3) |
 | 0.3.2 | 只读核对技能安装位置、版本和冲突；补充双语交付与浏览器验收规则 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.2/Codex-Optimization-v0.3.2.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.2) |
@@ -24,7 +24,7 @@
 
 | 内容 | 数量 | 何时使用 |
 | --- | ---: | --- |
-| [技能](docs/skills.md) | 34 | 为一次任务选择做法，例如评审迁移、排查页面一直加载、验收发布包 |
+| [技能](docs/skills.md) | 35 | 为一次任务选择做法，例如评审迁移、排查页面一直加载、验收发布包 |
 | [项目规则](rules/README.md) | 22 条，中英文各一份 | 把团队长期遵守的条款放进项目的 `AGENTS.md` |
 | [MCP 示例](mcp/README.md) | 2 | 需要当前的 OpenAI 或第三方库文档时，选择相应连接 |
 | [Codex hooks 适配器](hooks/codex-memory-safety.config.toml) | 3 个事件 | 接入 Codex CLI 的 SessionStart、PreToolUse 和 PostToolUse |
