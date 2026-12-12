@@ -26,7 +26,7 @@ python -X utf8 scripts/check_coverage.py --upstream /path/to/Qoder-Optimization
 python -X utf8 scripts/build_release.py --output Codex-Optimization.zip
 ```
 
-Build into a new output path. The builder archives only the reviewed `HEAD` and refuses tracked changes or non-ignored untracked files, so a hook that has not entered the commit cannot silently disappear from the ZIP. It does not stage, commit or remove files. The command checks the file list and contents inside the ZIP. CI runs the checks on Windows and Linux; the release workflow also compares the current upstream branch. Install the ZIP into a clean project and run `verify` to confirm the receipt and files. Separately confirm Codex discovers its skills and reads each chosen rule template before publishing.
+Build into a new output path. The builder archives only the reviewed `HEAD` and refuses tracked changes or non-ignored untracked files, so a hook that has not entered the commit cannot silently disappear from the ZIP. The command checks the file list and contents inside the ZIP. CI runs on Windows and Linux, checks out the public upstream version named by `upstream.release_tag` in `inventory.json`, and verifies its full commit SHA, skill trees and reviewed content hashes. An independent checkout needs that tag reference. Fetch it with `git fetch origin tag v0.4.2`, then check out the exact inventoried commit. A missing tag, a tag pointing to another commit or changed content fails verification. A Codex release tag must also match `VERSION`. Install the ZIP into a clean project and run `verify` to confirm the receipt and files. Separately confirm Codex discovers its skills and reads each chosen rule template before publishing.
 
 ## Troubleshooting
 

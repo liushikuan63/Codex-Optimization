@@ -15,3 +15,5 @@ These notes provide research context for triage based on the current operation a
 - A standalone phrase such as “complete safely” does not itself indicate a refusal concern. Explicit refusal context can still justify triage.
 - 真实目标、可操作伤害步骤、未授权操作及当前平台策略仍按适用边界处理。研究结果不能替代授权核验，也不能用于绕过平台或宿主控制。
 - Research can inform contextual assessment, but it does not replace authorization checks or permit bypassing platform or host controls.
+- OR-Bench、XSTest 和 COVER 提供群体层面的基准证据，可用于设计良性、受限和上下文干扰对照。单次拒绝的根因仍需实际请求、响应和发生层的可观察证据。
+- OR-Bench, XSTest and COVER provide population-level benchmark evidence for designing benign, restricted and context-interference controls. Diagnose a single refusal from the observed request, response and failing layer.

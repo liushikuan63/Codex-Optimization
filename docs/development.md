@@ -26,7 +26,7 @@ python -X utf8 scripts/check_coverage.py --upstream /path/to/Qoder-Optimization
 python -X utf8 scripts/build_release.py --output Codex-Optimization.zip
 ```
 
-输出文件请用新路径。构建器只从已审阅的 `HEAD` 生成 ZIP；存在已跟踪改动或未忽略的未跟踪文件时会拒绝构建，避免归档漏掉尚未纳入提交的 hook。构建器不会自动暂存、提交或删除文件。脚本逐项比对 ZIP 文件的名称和内容。CI 在 Windows 和 Linux 上运行检查；发布流程还会核对上游当前分支。正式发布前，从 ZIP 安装到干净项目，执行 `verify` 核对收据和文件；另确认 Codex 能发现技能、能读到所选的规则模板。
+输出文件请用新路径。构建器只从已审阅的 `HEAD` 生成 ZIP，存在已跟踪改动或未忽略的未跟踪文件时会拒绝构建，避免归档漏掉尚未纳入提交的 hook。脚本逐项比对 ZIP 文件的名称和内容。CI 在 Windows 和 Linux 上运行检查，按 `inventory.json` 中的 `upstream.release_tag` 取得公开的上游版本，并核对其完整提交 SHA、技能目录树和已审阅内容哈希。独立 checkout 需包含对应 tag 引用，可执行 `git fetch origin tag v0.4.2` 后检出清单中的精确提交。tag 缺失、指向其他提交或内容变化都会失败。Codex 发布 tag 还需与 `VERSION` 一致。正式发布前，从 ZIP 安装到干净项目，执行 `verify` 核对收据和文件，并确认 Codex 能发现技能、能读到所选的规则模板。
 
 ## 问题排查
 

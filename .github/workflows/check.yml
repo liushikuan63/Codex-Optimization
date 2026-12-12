@@ -25,28 +25,19 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - name: Create and inspect the release ZIP from the clean checkout
         run: python -X utf8 scripts/build_release.py --output "${{ runner.temp }}/pack.zip"
-      - name: Read the reviewed upstream revision
+      - name: Read the reviewed upstream release pin
         id: sources
         shell: bash
-        run: python -X utf8 -c "import json, os; print('revision=' + json.load(open('inventory.json', encoding='utf8'))['upstream']['revision'], file=open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf8'))"
+        run: python -X utf8 -c "import json, os; upstream=json.load(open('inventory.json', encoding='utf8'))['upstream']; output=open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf8'); print('revision=' + upstream['revision'], file=output); print('release_tag=' + upstream['release_tag'], file=output)"
       - uses: actions/checkout@v6
         with:
           repository: liushikuan63/Qoder-Optimization
-          ref: ${{ steps.sources.outputs.revision }}
+          ref: ${{ steps.sources.outputs.release_tag }}
+          fetch-depth: 0
           path: .reviewed-source
           persist-credentials: false
       - name: Check skill, rule and source coverage
         run: python -X utf8 scripts/check_coverage.py --upstream .reviewed-source
-      - name: Read current upstream for a release
+      - name: Check Codex release tag against VERSION
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/checkout@v6
-        with:
-          repository: liushikuan63/Qoder-Optimization
-          ref: main
-          path: .current-source
-          persist-credentials: false
-      - name: Reject unreviewed upstream changes or a mismatched tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          python -X utf8 -c "import os, pathlib, sys; sys.exit(0 if os.environ['GITHUB_REF_NAME'] == 'v' + pathlib.Path('VERSION').read_text().strip() else 'Tag differs from VERSION')"
-          python -X utf8 scripts/check_coverage.py --upstream .current-source
+        run: python -X utf8 -c "import os, pathlib, sys; sys.exit(0 if os.environ['GITHUB_REF_NAME'] == 'v' + pathlib.Path('VERSION').read_text().strip() else 'Tag differs from VERSION')"

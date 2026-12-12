@@ -37,6 +37,8 @@ Codex CLI 0.175.0 及后续支持 command hooks。复制 [`hooks/codex-memory-sa
 
 适配器在 `PreToolUse` 中拒绝能识别到的 Codex memory 写入、SQLite 写入和导入操作，在 `PreToolUse` 的读取路径以及 `PostToolUse` 的读取结果中附加不可信来源提示。它只扫描 bounded hook JSON，不回显工具输入或结果，也不打开活动 SQLite。通过 `CODEX_MEMORY_ROOTS`（Windows 用分号分隔）可补充明确的 memory 根目录；`CODEX_HOME` 用于识别 Codex 的默认 `memories`、`memories_v2` 和 SQLite 路径。
 
+来源提示要求通过受支持入口复核当前文件身份、字节、会话与原文范围，并将调用方自报哈希作为待核对声明。助手笔记和派生摘要需追到原始证据。脚本的可执行检查范围是宿主提供的 stdin 事件，文件身份与内容需要在实际读取入口核验。`csp-learning-review` 和 `csp-task-handoff` 提供相应审查步骤。Qoder 的 Continuity、Context Governor、SQLite 事务和归档恢复由其原宿主实现，Codex 包提供的可迁移部分是来源审查与维护能力验收条件。
+
 扫描超出字符串、深度或输入大小上限时，`PreToolUse` 会拒绝该调用，`PostToolUse` 会给出通用未完整扫描提示。路径根据宿主暴露的目标字段、事件工作目录和显式配置目录识别；命令字符串只按有界规则检查，无法识别隐藏的变量展开或程序内部构造的目标。SQLite 读取识别 `SELECT`、`EXPLAIN` 和明确的只读 PRAGMA 清单；未知 PRAGMA 按目标操作拒绝。操作字段以外的文件内容按数据处理。该适配器只覆盖经过这些 hook 事件的工具调用，不拦截 Codex 内部自动持久化、自动注入或其他未经过工具 hook 的记忆生命周期，也不替代宿主自身的 hook trust。
 
 先用本包的夹具核对脚本：
@@ -46,6 +48,8 @@ python -X utf8 -m unittest tests.test_codex_memory_safety -v
 ```
 
 帮助命令不会加载 `config.toml`。验证真实宿主时，将 hook 配置放入独立的 `CODEX_HOME`，并从临时项目启动新会话。确认 `SessionStart` 提示出现，用只读工具读取测试 memory 文件能看到非权威提示，用写入或导入工具指向同一文件会被拒绝。首次信任提示只在审阅配置与脚本后确认。宿主未加载配置、未获 hook trust 或工具隐藏了目标路径时，不把脚本测试结果当作真实拦截证据。
+
+真实宿主验收分别记录技能发现、技能采用、hook 信任、事件派发和最终工具结果。候选包中的静态路由正反例用于审查技能说明，JSON 测试验证脚本响应。自动持久化、内部摘要和平台层的语义拒答仍按当前宿主行为单独核验。
 
 ## 升级与卸载
 

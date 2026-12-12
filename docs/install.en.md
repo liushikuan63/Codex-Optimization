@@ -37,6 +37,8 @@ Codex CLI 0.175.0 and later support command hooks. Copy the three groups in [`ho
 
 The adapter denies identifiable Codex memory writes, SQLite writes and imports in `PreToolUse`, and adds an untrusted-source warning to memory reads and scanned `PostToolUse` results. It scans only bounded hook JSON, never reflects tool input or results, and never opens an active SQLite file. Set `CODEX_MEMORY_ROOTS` to add explicit memory roots, separated by semicolons on Windows. `CODEX_HOME` identifies the default `memories`, `memories_v2` and SQLite paths.
 
+Source warnings ask for verification of current file identity, bytes, session and original range through a supported entry point, treating caller-supplied hashes as claims to check. Assistant-authored notes and derived summaries require original evidence. The script's executable checks cover host-provided stdin events. Verify file identity and content at the actual reading entry point. `csp-learning-review` and `csp-task-handoff` provide the review steps. Qoder implements Continuity, Context Governor, SQLite transactions and archive recovery in its own host. This Codex pack carries the portable provenance review and maintenance-acceptance conditions.
+
 If scanning exceeds its string, depth or input-size bound, `PreToolUse` denies the call and `PostToolUse` emits a generic incomplete-scan warning. Paths are identified from host-visible target fields, the event working directory and explicit configuration. Bounded command checks cannot resolve hidden environment expansion or targets constructed inside a program. SQLite reads recognize `SELECT`, `EXPLAIN` and an explicit allowlist of read-only PRAGMAs; an unknown PRAGMA is denied for a recognized store. File content outside operation fields remains data. The adapter covers tool calls that pass through these hook events. It does not intercept Codex-internal automatic persistence, automatic injection or other memory lifecycle paths that do not pass through tool hooks, and it does not replace the host's hook trust mechanism.
 
 Run the package fixture checks first:
@@ -46,6 +48,8 @@ python -X utf8 -m unittest tests.test_codex_memory_safety -v
 ```
 
 Help commands do not load `config.toml`. For host verification, put the hook groups in a separate `CODEX_HOME` and start a new session from a temporary project. Confirm the `SessionStart` context, a non-authoritative warning when reading a fixture memory file, and a denial when a write or import targets the same file. Confirm the first-use trust prompt only after reviewing the config and script. If the host did not load the config, trust the hook, or expose its target path, fixture results do not establish a real interception.
+
+In a real host, record skill discovery, skill adoption, hook trust, event dispatch and final tool outcomes separately. Static positive and negative routing examples review the skill instructions, while JSON tests check script responses. Verify automatic persistence, internal summarization and platform-level semantic refusals against the current host behavior.
 
 ## Update or remove
 

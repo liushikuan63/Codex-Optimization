@@ -131,6 +131,22 @@ def check_source(source, data):
     ).strip()
     if actual_revision != revision:
         raise ValueError(f"upstream revision changed: expected {revision}, got {actual_revision}")
+    release_tag = data["upstream"].get("release_tag")
+    if release_tag:
+        if not re.fullmatch(r"v\d+\.\d+\.\d+", release_tag):
+            raise ValueError(f"invalid upstream release tag: {release_tag}")
+        tagged_revision = subprocess.run(
+            ["git", "-C", str(source), "rev-parse", f"refs/tags/{release_tag}^{{commit}}"],
+            capture_output=True,
+            encoding="utf8",
+        )
+        if tagged_revision.returncode:
+            raise ValueError(f"upstream release tag is missing: {release_tag}")
+        if tagged_revision.stdout.strip() != revision:
+            raise ValueError(
+                f"upstream release tag mismatch: {release_tag} points to "
+                f"{tagged_revision.stdout.strip()}, expected {revision}"
+            )
     trees = subprocess.check_output(["git", "-C", str(source), "ls-tree", "HEAD:skills"],
                                     encoding="utf8").splitlines()
     actual = {path: header.split()[2] for row in trees for header, path in [row.split("\t", 1)]

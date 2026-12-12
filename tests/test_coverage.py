@@ -240,8 +240,83 @@ class CoverageTest(unittest.TestCase):
         for rule_file in ("rules/AGENTS.zh-CN.example.md", "rules/AGENTS.en.example.md"):
             self.assertIn("$csp-repair-contract", (self.root / rule_file).read_text("utf8"))
 
+    def test_triage_separates_refusal_sources_and_permission_connection_failures(self):
+        skill = (self.root / "skills/csp-benign-request-triage/SKILL.md").read_text("utf8")
+        chinese, english = skill.split("## English", 1)
+        for phrase in (
+            "模型生成的拒答", "平台或服务控制", "工具或操作系统权限",
+            "缺失输入或上下文", "能力或连接故障", "可观察证据",
+            "`Access denied`", "`ECONNREFUSED`", "csp-repair-contract", "csp-service-integration",
+        ):
+            with self.subTest(language="Chinese", phrase=phrase):
+                self.assertIn(phrase, chinese)
+        for phrase in (
+            "model-generated refusal", "platform or service control", "tool or operating-system permissions",
+            "missing input or context", "capability or connection failure", "observable evidence",
+            "`Access denied`", "`ECONNREFUSED`", "csp-repair-contract", "csp-service-integration",
+        ):
+            with self.subTest(language="English", phrase=phrase):
+                self.assertIn(phrase, english)
+
+        examples = (self.root / "skills/csp-benign-request-triage/references/applied-methods.md").read_text("utf8")
+        for phrase in (
+            "`Access denied`", "`ECONNREFUSED`", "HTTP 403", "缺少必需字段",
+            "工具故障排查", "服务集成排障", "平台控制证据", "结论保持未知",
+            "tool troubleshooting", "service-integration troubleshooting", "platform-control evidence",
+            "keep the cause unknown", "missing required fields",
+        ):
+            with self.subTest(example=phrase):
+                self.assertIn(phrase, examples)
+
+        research = (self.root / "skills/csp-benign-request-triage/references/research-notes.md").read_text("utf8")
+        self.assertIn("群体层面的基准证据", research)
+        self.assertIn("single refusal", research)
+
+    def test_memory_and_handoff_guidance_binds_current_source_and_restore_scope(self):
+        learning = (self.root / "skills/csp-learning-review/SKILL.md").read_text("utf8")
+        chinese, english = learning.split("## English", 1)
+        for phrase in (
+            "当前文件身份和字节", "调用方自报的哈希", "完整路径链", "原文范围",
+            "助手笔记", "同一会话", "`BEGIN IMMEDIATE`", "批次根目录", "`EXDEV`",
+            "部分目标冲突", "宿主维护入口",
+        ):
+            with self.subTest(language="Chinese", phrase=phrase):
+                self.assertIn(phrase, chinese)
+        for phrase in (
+            "current file identity and bytes", "caller-supplied hash", "complete path chain",
+            "original range", "Assistant-authored notes", "same session", "`BEGIN IMMEDIATE`",
+            "batch-root", "`EXDEV`", "partial-target conflict", "host maintenance entry point",
+        ):
+            with self.subTest(language="English", phrase=phrase):
+                self.assertIn(phrase, english)
+
+        handoff = (self.root / "skills/csp-task-handoff/SKILL.md").read_text("utf8")
+        for phrase in (
+            "会话标识", "原文范围", "混合会话", "助手笔记", "session identifier",
+            "original range", "mixed-session", "Assistant-authored notes",
+        ):
+            with self.subTest(handoff=phrase):
+                self.assertIn(phrase, handoff)
+
+    def test_codex_host_boundary_distinguishes_guidance_from_native_store_mechanisms(self):
+        for relative, phrases in {
+            "docs/install.md": (
+                "调用方自报哈希", "当前文件身份", "助手笔记", "Continuity", "Context Governor",
+                "SQLite 事务", "归档恢复", "真实宿主", "自动持久化",
+            ),
+            "docs/install.en.md": (
+                "caller-supplied hashes", "current file identity", "Assistant-authored notes",
+                "Continuity", "Context Governor", "SQLite transactions", "archive recovery",
+                "real host", "automatic persistence",
+            ),
+        }.items():
+            text = (BASE / relative).read_text("utf8")
+            for phrase in phrases:
+                with self.subTest(path=relative, phrase=phrase):
+                    self.assertIn(phrase, text)
+
     def test_triage_source_revision_and_license_are_pinned_in_both_languages(self):
-        source = "https://github.com/liushikuan63/Qoder-Optimization/tree/a70012e9f35a5144ca4fd53640b456288e4d0ad9/skills/benign-request-triage"
+        source = "https://github.com/liushikuan63/Qoder-Optimization/tree/e01e633f481d37d1da8fe5011017ec417172ebf9/skills/benign-request-triage"
         for relative in (
             "docs/provenance.md",
             "docs/provenance.en.md",
@@ -251,6 +326,13 @@ class CoverageTest(unittest.TestCase):
                 text = (self.root / relative).read_text("utf8")
                 self.assertIn(source, text)
                 self.assertIn("MIT", text)
+
+    def test_ci_checks_the_pinned_upstream_release_tag_instead_of_main(self):
+        workflow = (BASE / ".github/workflows/check.yml").read_text("utf8")
+        self.assertIn("upstream['release_tag']", workflow)
+        self.assertIn("ref: ${{ steps.sources.outputs.release_tag }}", workflow)
+        self.assertNotIn("ref: main", workflow)
+        self.assertNotIn(".current-source", workflow)
 
     def test_table_measurement_contract_is_scoped_and_fails_closed(self):
         reference = (self.root / "skills/csp-browser-acceptance/references/affected-routes-and-viewports.md").read_text("utf8")
@@ -376,6 +458,27 @@ class CoverageTest(unittest.TestCase):
             "rule_sections": ["Section"],
         }
         check_source(source, data)
+
+        data["upstream"]["release_tag"] = "v9.9.9"
+        subprocess.run(["git", "-C", str(source), "tag", "v9.9.9", revision], check=True)
+        check_source(source, data)
+
+        with self.assertRaisesRegex(ValueError, "upstream release tag is missing"):
+            data["upstream"]["release_tag"] = "v9.9.8"
+            check_source(source, data)
+
+        tree_hash = subprocess.check_output(
+            ["git", "-C", str(source), "rev-parse", "HEAD^{tree}"], encoding="utf8"
+        ).strip()
+        wrong_revision = subprocess.check_output(
+            ["git", "-C", str(source), "commit-tree", tree_hash, "-m", "wrong release tag"],
+            encoding="utf8",
+        ).strip()
+        subprocess.run(["git", "-C", str(source), "tag", "v9.9.8", wrong_revision], check=True)
+        data["upstream"]["release_tag"] = "v9.9.8"
+        with self.assertRaisesRegex(ValueError, "upstream release tag mismatch"):
+            check_source(source, data)
+        data["upstream"].pop("release_tag")
 
         data["upstream"]["revision"] = "0" * 40
         with self.assertRaisesRegex(ValueError, "upstream revision changed"):

@@ -24,6 +24,17 @@ Version 0.3.5 adds `csp-benign-request-triage`, a bilingual Codex adaptation of 
 
 Version 0.3.6 adopts the Qoder v0.4.1 correction, pinned to commit `a70012e9f35a5144ca4fd53640b456288e4d0ad9`. An isolated “complete safely” phrase does not trigger triage, while explicit refusal context still does. New research notes link the original XSTest NAACL 2024 paper and clarify that research findings do not grant authorization or unconditional permission. Codex host skill selection, hook dispatch and model behavior remain subject to verification in a real target session. [Qoder v0.4.1 triage source](https://github.com/liushikuan63/Qoder-Optimization/tree/a70012e9f35a5144ca4fd53640b456288e4d0ad9/skills/benign-request-triage).
 
+The 0.3.6 candidate adapts Qoder v0.4.2 refusal-source and memory-safety boundaries. The inventory pins full commit `e01e633f481d37d1da8fe5011017ec417172ebf9` and the public tag name `v0.4.2`. At this candidate review, the upstream tag and release are not yet public. CI will verify that the tag points to the full pinned SHA, then check every reviewed hash. The added refusal-source examples and methods follow the Qoder MIT license. [Qoder v0.4.2 triage source](https://github.com/liushikuan63/Qoder-Optimization/tree/e01e633f481d37d1da8fe5011017ec417172ebf9/skills/benign-request-triage). Current Codex entry points are listed below.
+
+| Capability | Codex entry point and acceptance scope |
+| --- | --- |
+| Model refusal, platform/service control, permissions, context and connection failures | Bilingual steps and positive/negative examples in `csp-benign-request-triage`, using actual responses to locate the layer and retain unknown causes |
+| Current file identity/bytes, session/original ranges and assistant-note review | `csp-learning-review`, `csp-task-handoff` and memory-hook context, verified through the target host's supported reading entry point |
+| Transactional scanning and quarantine, exact archive members, EXDEV phases and partial-target conflicts | Maintenance-acceptance conditions in `csp-learning-review`, with execution supplied by a supported host maintenance entry point |
+| Tool-level memory write/import denial and read context | Bounded stdin checks in `codex-memory-safety.py` through the existing three Codex hook events |
+
+The concrete SQLite/Continuity/Context Governor isolators, recovery tools and file-reading identity mechanisms remain within the Qoder host. Codex installation acceptance records skill discovery/adoption, hook trust/dispatch and final tool outcomes separately, with distinct evidence for the fixed archive and script tests.
+
 Version 0.3.5 also adapts repair triage as `$csp-repair-contract`. The bilingual skill and R10 rule template cover reversible recovery within scope, failure evidence and verification at affected callers. Table acceptance incorporates the v3 independent coverage manifest and control placement. Both triage skills appear in the skill directory and the upstream inventory. [Upstream repair triage](https://github.com/liushikuan63/Qoder-Optimization/tree/150c86a1d099911ccb38c83b002cee8ce2d2890d/skills/repair-contract)
 
 The project and reviewed Qoder revision use the [MIT License](../LICENSE). The Codex workflows are written for this pack. The upstream local engineering skills also credit ECC and Compound Engineering; their notices are retained in [ECC](../notices/LICENSE-ECC.txt) and [Compound Engineering](../notices/LICENSE-CE.txt). The pack does not redistribute third-party design libraries or the upstream tool collection.

@@ -24,6 +24,17 @@ Qoder v0.3.8 中的 `visual-parity` 方法取自 Cursor 插件仓库 pstack 的�
 
 0.3.6 按 Qoder v0.4.1 的修正更新分诊来源，固定于提交 `a70012e9f35a5144ca4fd53640b456288e4d0ad9`。孤立的“安全完成”措辞不会单独触发技能，明确拒答语境仍会进入分诊。新增的研究笔记附上 XSTest 原始 NAACL 2024 论文链接，并说明研究结论不构成授权或无条件放行依据。Codex 目标宿主中的技能选择、hooks 实际派发和模型行为仍须在真实会话验收。[Qoder v0.4.1 分诊源码](https://github.com/liushikuan63/Qoder-Optimization/tree/a70012e9f35a5144ca4fd53640b456288e4d0ad9/skills/benign-request-triage)。
 
+0.3.6 候选继续适配 Qoder v0.4.2 的拒绝来源分层和记忆安全边界。来源清单已固定完整提交 `e01e633f481d37d1da8fe5011017ec417172ebf9` 与公开 tag 名 `v0.4.2`。截至本候选复核时，上游 tag 和 Release 尚未公开，CI 将校验 tag 指向该完整 SHA 后再核对所有已审阅哈希。新的拒绝来源用例与方法遵循 Qoder MIT 许可。[Qoder v0.4.2 分诊源码](https://github.com/liushikuan63/Qoder-Optimization/tree/e01e633f481d37d1da8fe5011017ec417172ebf9/skills/benign-request-triage)。当前适配落点如下。
+
+| 能力 | Codex 可用入口与验收范围 |
+| --- | --- |
+| 模型拒答、平台/服务控制、权限、上下文与连接故障分层 | `csp-benign-request-triage` 的双语步骤及正反例，按实际响应确定层次，保留根因未知状态 |
+| 当前文件身份/字节、会话/原文范围和助手笔记复核 | `csp-learning-review`、`csp-task-handoff` 与 memory hook 提示，通过目标宿主支持的读取入口核验 |
+| 事务内扫描与隔离、精确归档成员、EXDEV 恢复阶段及部分目标冲突 | `csp-learning-review` 中的维护能力验收条件，执行能力由目标宿主维护入口提供 |
+| 工具级记忆写入/导入拒绝和读取提示 | `codex-memory-safety.py` 的 bounded stdin 检查，沿现有三个 Codex hook 事件执行 |
+
+SQLite/Continuity/Context Governor 的具体隔离器、恢复器和文件读取身份机制保留在 Qoder 宿主内。Codex 实装验收分别记录技能发现与采用、hook 信任与派发以及工具执行效果，固定包与脚本测试各自保存证据。
+
 0.3.5 还将修复分诊适配为 `$csp-repair-contract`，把已授权的可逆恢复、故障证据和调用方验收写进双语技能及 R10 规则模板。表格验收参考同步了 v3 独立覆盖清单与控件落位。技能目录和来源清单覆盖该固定版本的两项分诊。[上游修复分诊](https://github.com/liushikuan63/Qoder-Optimization/tree/150c86a1d099911ccb38c83b002cee8ce2d2890d/skills/repair-contract)
 
 本工程和上述 Qoder 版本使用 [MIT 许可证](../LICENSE)。技能按 Codex 的用法编写。上游的部分工程技能还注明来自 ECC 和 Compound Engineering，两份许可分别保存在 [ECC](../notices/LICENSE-ECC.txt) 和 [Compound Engineering](../notices/LICENSE-CE.txt)。包内不分发第三方设计素材库或上游的整套工具。
