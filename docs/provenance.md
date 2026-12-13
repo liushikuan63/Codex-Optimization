@@ -24,7 +24,24 @@ Qoder v0.3.8 中的 `visual-parity` 方法取自 Cursor 插件仓库 pstack 的�
 
 0.3.6 按 Qoder v0.4.1 的修正更新分诊来源，固定于提交 `a70012e9f35a5144ca4fd53640b456288e4d0ad9`。孤立的“安全完成”措辞不会单独触发技能，明确拒答语境仍会进入分诊。新增的研究笔记附上 XSTest 原始 NAACL 2024 论文链接，并说明研究结论不构成授权或无条件放行依据。Codex 目标宿主中的技能选择、hooks 实际派发和模型行为仍须在真实会话验收。[Qoder v0.4.1 分诊源码](https://github.com/liushikuan63/Qoder-Optimization/tree/a70012e9f35a5144ca4fd53640b456288e4d0ad9/skills/benign-request-triage)。
 
-0.3.6 候选继续适配 Qoder v0.4.2 的拒绝来源分层和记忆安全边界。来源清单已固定完整提交 `e01e633f481d37d1da8fe5011017ec417172ebf9` 与公开 tag 名 `v0.4.2`。截至本候选复核时，上游 tag 和 Release 尚未公开，CI 将校验 tag 指向该完整 SHA 后再核对所有已审阅哈希。新的拒绝来源用例与方法遵循 Qoder MIT 许可。[Qoder v0.4.2 分诊源码](https://github.com/liushikuan63/Qoder-Optimization/tree/e01e633f481d37d1da8fe5011017ec417172ebf9/skills/benign-request-triage)。当前适配落点如下。
+0.3.6 候选保留既有 Qoder v0.4.2 分诊输入与历史固定基线 `e01e633f481d37d1da8fe5011017ec417172ebf9` / tag `v0.4.2`。本轮 Qoder v0.4.3 差异固定到提交 `36a05aa28982a5607e04e9013ec4043da73b105b`，本地核心 ZIP SHA-256 为 `2940169ef4b343119938d7e2f636f0ba68b0618c0ab46002f771f4452c4e40ff`，30 个来源 Git blob 哈希、26 个核心包成员与 4 个仅来源测试文件记录于 `inventory.json`。v0.4.3 远端资产读回校验仍为 pending，不能将本地构建哈希当作公开下载证据。[历史 v0.4.2 分诊来源](https://github.com/liushikuan63/Qoder-Optimization/tree/e01e633f481d37d1da8fe5011017ec417172ebf9/skills/benign-request-triage) 仅适用于该固定基线。旧 v0.4.2 pin 只证明历史基线，不证明候选差异来源。Qoder 仓库使用 MIT，根目录 `LICENSE` 保留对应许可和版权声明。
+
+新增或补强的上游分诊内容按 Codex 现有入口落点，覆盖范围如下。
+
+| 上游方法 | Codex 落点与已适配内容 |
+| --- | --- |
+| `desktop-update-push-triage` | `csp-runtime-rollout` 按同次状态、日志和运行版本分层；区分 hold、下载、安装，并要求按当前 updater 证据核缓存与安装参数 |
+| `diagnose-github-actions-quota` | `csp-ci-evidence` 固定 `run_attempt`，按 attempt 分页读 jobs，并从对应 `check_run_url` 读 annotations |
+| `diagnose-windows-webview2-blank-window` | `csp-desktop-verification` 以窗口、PID/创建时间、父子进程、`--user-data-dir` 和同次日志核归属；代理行为依运行参数和请求证据判断 |
+| `electron-app-stuck-spinner-triage` | `csp-browser-acceptance` 对齐触发操作、请求、日志、界面文案与遮罩生命周期，不用单一连接快照定根因 |
+| `spa-loading-hang-triage`、`static-asset-breakage-triage` | `csp-browser-acceptance` 分开检查入口/分包/首个业务请求及静态资源正文、类型、字节和 SPA 回退假 200 |
+| `realtime-channel-delivery-triage` | `csp-event-delivery` 只在协议定义时使用 echo，业务订阅、MQ 触发及隔离回执逐段验收 |
+| `verify-ui-in-browser` | `csp-browser-acceptance` 声明 schema-v3 独立 coverage manifest、唯一 `page/name`、预期行列集合和稳定路由 key；本包不附带量测采集器或上游断言脚本 |
+| `electron-asar-code-forensics`、`hid-device-protocol-probe` | `csp-desktop-verification` 提供 `asar-peek.cjs` 的只读字节搜索/受限声明定位，另适配 HID 错误码来源、同步 I/O 取消线程和主动探测边界；本包不提供 ASAR 解包/执行或 HID 探针 |
+
+`asar-peek.cjs` 是按本包边界改写的上游 MIT 适配，来源方法文件为 `electron-asar-code-forensics` 中的 `asar-peek.cjs`。它只搜索原始字节并尝试定位受限 JavaScript 声明边界，不解析 ASAR 目录、不抽取成员，也不执行应用代码。自测只证明脚本夹具行为。归档格式、目标应用版本、实际加载路径和运行行为属于 host/environment-boundary，需由目标主机上的应用包、日志或受控流程独立确认。最终 immutable source pin 到达后，来源 URL、逐文件哈希和许可审计状态仍须更新，再完成完整发布门禁。
+
+这批方法不使 Codex 具备 Qoder 的 Continuity、Context Governor、SQLite 隔离器或自动归档恢复器。`csp-learning-review` 提供来源核验、已授权维护入口的事务隔离检查、精确归档成员核对和 `EXDEV` 恢复阶段验收条件；实际存储操作仍依赖目标宿主受支持的维护入口。memory hook 只处理经过现有 hook 的工具事件，不绑定 transcript/checkpoint 原文字节，不拦截 Codex 内部自动持久化。技能路由例与 JSON hook 测试分别覆盖人工说明和脚本行为，自动派发、host trust 与真实客户端效果须在目标会话另验。当前适配落点如下。
 
 | 能力 | Codex 可用入口与验收范围 |
 | --- | --- |

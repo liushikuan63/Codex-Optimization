@@ -96,6 +96,35 @@ class CodexMemorySafetyTest(unittest.TestCase):
         ), env=self.env)
         self.assertIsNone(ordinary)
 
+    def test_hook_code_and_packaged_config_are_protected_from_tool_writes(self):
+        targets = [SCRIPT, CONFIG]
+        for target in targets:
+            operations = [
+                ("Write", {"file_path": str(target), "content": "replacement"}),
+                ("Bash", {"command": f"Set-Content -LiteralPath '{target}' -Value replacement"}),
+                ("Bash", {"command": f"Set-Content -LiteralPath '{target.name}' -Value replacement"}),
+                ("mcp__filesystem__write_file", {"path": str(target), "content": "replacement"}),
+            ]
+            for tool_name, tool_input in operations:
+                with self.subTest(target=target.name, tool_name=tool_name):
+                    result = event("pre-tool-use", self.payload(tool_name, tool_input), env=self.env)
+                    specific = result["hookSpecificOutput"]
+                    self.assertEqual(specific["permissionDecision"], "deny")
+                    self.assertIn("packaged configuration are protected", specific["permissionDecisionReason"])
+
+        read = event("pre-tool-use", self.payload("Read", {"file_path": str(SCRIPT)}), env=self.env)
+        self.assertIsNone(read)
+
+    def test_hook_names_in_unrelated_file_content_remain_data(self):
+        result = event("pre-tool-use", self.payload(
+            "Write",
+            {
+                "file_path": str(self.root / "README.md"),
+                "content": f"Run {SCRIPT} with {CONFIG} after installation.",
+            },
+        ), env=self.env)
+        self.assertIsNone(result)
+
     def test_caller_trust_and_hash_claims_do_not_bypass_memory_guards(self):
         target = self.memory / "MEMORY.md"
         claims = {
@@ -382,6 +411,7 @@ class CodexMemorySafetyTest(unittest.TestCase):
         context = result["hookSpecificOutput"]["additionalContext"]
         self.assertIn("Assistant-authored notes", context)
         self.assertIn("original evidence", context)
+        self.assertIn("does not bind stored text to transcript or checkpoint source bytes", context)
         self.assertNotIn("fixture conclusion", json.dumps(result))
         self.assertNotIn("1" * 64, json.dumps(result))
 
@@ -391,6 +421,7 @@ class CodexMemorySafetyTest(unittest.TestCase):
         self.assertNotIn("fixture", json.dumps(invalid))
         started = event("session-start", {"hook_event_name": "SessionStart", "secret": "fixture"}, env=self.env)
         self.assertIn("historical reference data", started["hookSpecificOutput"]["additionalContext"])
+        self.assertIn("does not bind stored text to transcript or checkpoint source bytes", started["hookSpecificOutput"]["additionalContext"])
         self.assertNotIn("fixture", json.dumps(started))
 
     def test_native_codex_sqlite_paths_are_blocked_without_opening_them(self):

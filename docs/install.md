@@ -39,6 +39,8 @@ Codex CLI 0.175.0 及后续支持 command hooks。复制 [`hooks/codex-memory-sa
 
 来源提示要求通过受支持入口复核当前文件身份、字节、会话与原文范围，并将调用方自报哈希作为待核对声明。助手笔记和派生摘要需追到原始证据。脚本的可执行检查范围是宿主提供的 stdin 事件，文件身份与内容需要在实际读取入口核验。`csp-learning-review` 和 `csp-task-handoff` 提供相应审查步骤。Qoder 的 Continuity、Context Governor、SQLite 事务和归档恢复由其原宿主实现，Codex 包提供的可迁移部分是来源审查与维护能力验收条件。
 
+守卫也会拒绝通过这些工具修改名为 `codex-memory-safety.py` 或 `codex-memory-safety.config.toml` 的文件。它不验证存储正文是否与 transcript 行、checkpoint 区段或归档成员对应，也不拦截 Codex 内部自动持久化。遇到持久记录或恢复内容时，沿目标宿主提供的来源入口核对记录类型、正文、session/workspace/message 标识、时间、范围和当前源字节。记录自身重算后的 ID 或 integrity 字段不能代替正文与来源的绑定核验。
+
 扫描超出字符串、深度或输入大小上限时，`PreToolUse` 会拒绝该调用，`PostToolUse` 会给出通用未完整扫描提示。路径根据宿主暴露的目标字段、事件工作目录和显式配置目录识别；命令字符串只按有界规则检查，无法识别隐藏的变量展开或程序内部构造的目标。SQLite 读取识别 `SELECT`、`EXPLAIN` 和明确的只读 PRAGMA 清单；未知 PRAGMA 按目标操作拒绝。操作字段以外的文件内容按数据处理。该适配器只覆盖经过这些 hook 事件的工具调用，不拦截 Codex 内部自动持久化、自动注入或其他未经过工具 hook 的记忆生命周期，也不替代宿主自身的 hook trust。
 
 先用本包的夹具核对脚本：

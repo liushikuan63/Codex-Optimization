@@ -1,6 +1,7 @@
 """Exercise the omissions that made an earlier release look complete."""
 import hashlib
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -25,6 +26,26 @@ class CoverageTest(unittest.TestCase):
         for name in ("skills", "rules", "docs"):
             shutil.copytree(BASE / name, self.root / name)
         shutil.copy2(BASE / "inventory.json", self.root / "inventory.json")
+
+    def test_qoder_candidate_source_pin_records_exact_commit_and_every_source_hash(self):
+        inventory = json.loads((BASE / "inventory.json").read_text("utf8"))
+        source = inventory["upstream_candidate_sync"]
+        self.assertEqual(source["release"], "v0.4.3")
+        self.assertEqual(source["status"], "pinned")
+        self.assertEqual(source["base_revision"], "e01e633f481d37d1da8fe5011017ec417172ebf9")
+        self.assertEqual(source["fixed_revision"], "36a05aa28982a5607e04e9013ec4043da73b105b")
+        self.assertEqual(source["archive_sha256"], "2940169ef4b343119938d7e2f636f0ba68b0618c0ab46002f771f4452c4e40ff")
+        self.assertEqual(source["release_url"], "https://github.com/liushikuan63/Qoder-Optimization/releases/download/v0.4.3/Qoder-Optimization-0.4.3.zip")
+        self.assertEqual(source["license_sha256"], "b22c4b160b3009d41a626c558dcee2e824bddc255752eb33df63c58c591c8149")
+        self.assertEqual(len(source["source_paths"]), 30)
+        self.assertEqual(len(set(source["source_paths"])), 30)
+        self.assertEqual(set(source["source_file_sha256"]), set(source["source_paths"]))
+        self.assertTrue(all(re.fullmatch(r"[0-9a-f]{64}", digest) for digest in source["source_file_sha256"].values()))
+        self.assertEqual(len(source["core_package_paths"]), 26)
+        self.assertEqual(len(source["source_only_paths"]), 4)
+        self.assertEqual(set(source["core_package_paths"]) | set(source["source_only_paths"]), set(source["source_paths"]))
+        self.assertFalse(set(source["core_package_paths"]) & set(source["source_only_paths"]))
+        self.assertEqual(source["public_asset_verification"], {"status": "pending", "sha256": None, "verified_at": None})
 
     def test_missing_skill_is_named(self):
         skill = "csp-api-contracts"
@@ -303,11 +324,14 @@ class CoverageTest(unittest.TestCase):
             "docs/install.md": (
                 "调用方自报哈希", "当前文件身份", "助手笔记", "Continuity", "Context Governor",
                 "SQLite 事务", "归档恢复", "真实宿主", "自动持久化",
+                "checkpoint 区段或归档成员对应", "重算后的 ID 或 integrity 字段",
+                "codex-memory-safety.config.toml",
             ),
             "docs/install.en.md": (
                 "caller-supplied hashes", "current file identity", "Assistant-authored notes",
                 "Continuity", "Context Governor", "SQLite transactions", "archive recovery",
-                "real host", "automatic persistence",
+                "real host", "automatic persistence", "checkpoint sections or archive members",
+                "Recomputed record IDs or integrity fields", "codex-memory-safety.config.toml",
             ),
         }.items():
             text = (BASE / relative).read_text("utf8")
@@ -338,6 +362,13 @@ class CoverageTest(unittest.TestCase):
         reference = (self.root / "skills/csp-browser-acceptance/references/affected-routes-and-viewports.md").read_text("utf8")
         chinese, english = reference.split("## Measurement integrity for data tables", 1)
         chinese_contract = chinese.split("## 数据表格的量测完整性", 1)[1]
+        for phrase in (
+            "location.pathname + location.search",
+            "hash 路由使用项目 router",
+            "避免用 `location.href`",
+        ):
+            with self.subTest(language="Chinese", phrase=phrase):
+                self.assertIn(phrase, chinese)
         contracts = {
             "Chinese": (chinese_contract, (
                 "没有表格的普通页面验收不需要执行表格判据",
@@ -370,12 +401,33 @@ class CoverageTest(unittest.TestCase):
                 "Missing, repeated or simultaneous mode options",
                 "known-good and defective samples",
                 "does not include a table collector or assertion scripts",
+                "location.pathname + location.search",
+                "For hash routing, use the project's normalized router key",
+                "Do not use `location.href` as the page key",
             )),
         }
         for language, (section, required_phrases) in contracts.items():
             with self.subTest(language=language):
                 for phrase in required_phrases:
                     self.assertIn(phrase, section)
+
+    def test_triage_adaptations_preserve_realtime_desktop_and_static_asset_boundaries(self):
+        api = (self.root / "skills/csp-api-contracts/SKILL.md").read_text("utf8")
+        event = (self.root / "skills/csp-event-delivery/SKILL.md").read_text("utf8")
+        event_examples = (self.root / "skills/csp-event-delivery/references/applied-methods.md").read_text("utf8")
+        desktop = (self.root / "skills/csp-desktop-verification/SKILL.md").read_text("utf8")
+        browser = (self.root / "skills/csp-browser-acceptance/SKILL.md").read_text("utf8")
+
+        for text, phrases in (
+            (api, ("协议明确规定的 echo/心跳帧", "不发送任意文本并期待回包", "protocol-defined echo or heartbeat", "do not send arbitrary text")),
+            (event, ("隔离 broker、测试主题和合成记录", "当前任务明确授权", "isolated broker, test topic and synthetic record", "current task authorization")),
+            (event_examples, ("探测帧和响应", "生产注入需要当前任务明确授权", "probe frame and response", "Production injection requires explicit authorization")),
+            (desktop, ("asar-peek.cjs", "does not parse an ASAR directory", "node $helper", "ERROR_GEN_FAILURE", "ERROR_NOT_SUPPORTED", "host/environment-boundary")),
+            (browser, ("HTTP 200 返回入口 HTML 不证明静态资源成功", "One connection snapshot does not identify")),
+        ):
+            for phrase in phrases:
+                with self.subTest(phrase=phrase):
+                    self.assertIn(phrase, text)
 
     def test_qoder_table_source_is_fixed_and_license_is_attributed(self):
         reference = (self.root / "skills/csp-browser-acceptance/references/affected-routes-and-viewports.md").read_text("utf8")
