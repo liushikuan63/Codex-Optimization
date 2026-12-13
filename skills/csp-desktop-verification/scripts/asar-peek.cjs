@@ -2,7 +2,7 @@
 'use strict';
 
 // Adapted from Qoder-Optimization's electron-asar-code-forensics/asar-peek.cjs.
-// Reviewed source: Qoder v0.4.3 candidate, with final immutable pin pending.
+// Reviewed source: Qoder v0.4.4 commit 6696f3581b57cb37e747a9123e495a51cd3e4d1e.
 // The upstream MIT notice is retained in the repository LICENSE.
 // This host-adapted subset performs bounded byte search and declaration-boundary
 // inspection. It never parses/extracts an ASAR tree or executes application code.

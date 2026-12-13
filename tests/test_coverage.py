@@ -30,12 +30,12 @@ class CoverageTest(unittest.TestCase):
     def test_qoder_candidate_source_pin_records_exact_commit_and_every_source_hash(self):
         inventory = json.loads((BASE / "inventory.json").read_text("utf8"))
         source = inventory["upstream_candidate_sync"]
-        self.assertEqual(source["release"], "v0.4.3")
+        self.assertEqual(source["release"], "v0.4.4")
         self.assertEqual(source["status"], "pinned")
         self.assertEqual(source["base_revision"], "e01e633f481d37d1da8fe5011017ec417172ebf9")
-        self.assertEqual(source["fixed_revision"], "36a05aa28982a5607e04e9013ec4043da73b105b")
-        self.assertEqual(source["archive_sha256"], "2940169ef4b343119938d7e2f636f0ba68b0618c0ab46002f771f4452c4e40ff")
-        self.assertEqual(source["release_url"], "https://github.com/liushikuan63/Qoder-Optimization/releases/download/v0.4.3/Qoder-Optimization-0.4.3.zip")
+        self.assertEqual(source["fixed_revision"], "6696f3581b57cb37e747a9123e495a51cd3e4d1e")
+        self.assertEqual(source["archive_sha256"], "da29e9a0215783d856fbdd1110bcfb94b8a83bc07a6c8a56ad25d30dea6fd0a3")
+        self.assertEqual(source["release_url"], "https://github.com/Leonxlnx/Qoder-Optimization/releases/download/v0.4.4/Qoder-Optimization-0.4.4.zip")
         self.assertEqual(source["license_sha256"], "b22c4b160b3009d41a626c558dcee2e824bddc255752eb33df63c58c591c8149")
         self.assertEqual(len(source["source_paths"]), 30)
         self.assertEqual(len(set(source["source_paths"])), 30)
@@ -264,6 +264,12 @@ class CoverageTest(unittest.TestCase):
     def test_triage_separates_refusal_sources_and_permission_connection_failures(self):
         skill = (self.root / "skills/csp-benign-request-triage/SKILL.md").read_text("utf8")
         chinese, english = skill.split("## English", 1)
+        for phrase in ("usage policy", "Invalid prompt", "新增能力未触发", "可观察证据"):
+            with self.subTest(language="Chinese", phrase=phrase):
+                self.assertIn(phrase, chinese)
+        for phrase in ("usage policy", "Invalid prompt", "new capability failed to trigger", "observable evidence"):
+            with self.subTest(language="English", phrase=phrase):
+                self.assertIn(phrase, english)
         for phrase in (
             "模型生成的拒答", "平台或服务控制", "工具或操作系统权限",
             "缺失输入或上下文", "能力或连接故障", "可观察证据",
@@ -282,6 +288,7 @@ class CoverageTest(unittest.TestCase):
         examples = (self.root / "skills/csp-benign-request-triage/references/applied-methods.md").read_text("utf8")
         for phrase in (
             "`Access denied`", "`ECONNREFUSED`", "HTTP 403", "缺少必需字段",
+            "`Invalid prompt`", "`usage policy`", "本地 hook 已运行或失败", "dispatch logs",
             "工具故障排查", "服务集成排障", "平台控制证据", "结论保持未知",
             "tool troubleshooting", "service-integration troubleshooting", "platform-control evidence",
             "keep the cause unknown", "missing required fields",

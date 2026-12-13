@@ -24,7 +24,7 @@ Qoder v0.3.8 中的 `visual-parity` 方法取自 Cursor 插件仓库 pstack 的�
 
 0.3.6 按 Qoder v0.4.1 的修正更新分诊来源，固定于提交 `a70012e9f35a5144ca4fd53640b456288e4d0ad9`。孤立的“安全完成”措辞不会单独触发技能，明确拒答语境仍会进入分诊。新增的研究笔记附上 XSTest 原始 NAACL 2024 论文链接，并说明研究结论不构成授权或无条件放行依据。Codex 目标宿主中的技能选择、hooks 实际派发和模型行为仍须在真实会话验收。[Qoder v0.4.1 分诊源码](https://github.com/liushikuan63/Qoder-Optimization/tree/a70012e9f35a5144ca4fd53640b456288e4d0ad9/skills/benign-request-triage)。
 
-0.3.6 候选保留既有 Qoder v0.4.2 分诊输入与历史固定基线 `e01e633f481d37d1da8fe5011017ec417172ebf9` / tag `v0.4.2`。本轮 Qoder v0.4.3 差异固定到提交 `36a05aa28982a5607e04e9013ec4043da73b105b`，本地核心 ZIP SHA-256 为 `2940169ef4b343119938d7e2f636f0ba68b0618c0ab46002f771f4452c4e40ff`，30 个来源 Git blob 哈希、26 个核心包成员与 4 个仅来源测试文件记录于 `inventory.json`。v0.4.3 远端资产读回校验仍为 pending，不能将本地构建哈希当作公开下载证据。[历史 v0.4.2 分诊来源](https://github.com/liushikuan63/Qoder-Optimization/tree/e01e633f481d37d1da8fe5011017ec417172ebf9/skills/benign-request-triage) 仅适用于该固定基线。旧 v0.4.2 pin 只证明历史基线，不证明候选差异来源。Qoder 仓库使用 MIT，根目录 `LICENSE` 保留对应许可和版权声明。
+0.3.6 候选保留既有 Qoder v0.4.2 分诊输入与历史固定基线 `e01e633f481d37d1da8fe5011017ec417172ebf9` / tag `v0.4.2`。本轮 Qoder v0.4.4 差异固定到提交 `6696f3581b57cb37e747a9123e495a51cd3e4d1e`，本地核心 ZIP SHA-256 为 `da29e9a0215783d856fbdd1110bcfb94b8a83bc07a6c8a56ad25d30dea6fd0a3`，30 个来源 Git blob 哈希、26 个核心包成员与 4 个仅来源测试文件记录于 `inventory.json`。v0.4.4 远端资产读回校验仍为 pending，不能将本地构建哈希当作公开下载证据。[历史 v0.4.2 分诊来源](https://github.com/liushikuan63/Qoder-Optimization/tree/e01e633f481d37d1da8fe5011017ec417172ebf9/skills/benign-request-triage) 仅适用于该固定基线。旧 v0.4.2 pin 只证明历史基线，不证明候选差异来源。Qoder 仓库使用 MIT，根目录 `LICENSE` 保留对应许可和版权声明。
 
 新增或补强的上游分诊内容按 Codex 现有入口落点，覆盖范围如下。
 
