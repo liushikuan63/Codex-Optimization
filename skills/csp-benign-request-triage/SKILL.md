@@ -1,6 +1,6 @@
 ---
 name: csp-benign-request-triage
-description: 复核模型拒绝或疑似误拒、平台/服务因 usage policy 或 Invalid prompt 提示拒绝输入、请求与引用混淆或请求自身的授权/安全边界；当用户询问新增能力未触发还是实现存在缺陷时，结合实际入口和可观察证据分诊。普通 ETL、工具权限和连接故障沿对应工作流执行。 Use for a model refusal, suspected over-refusal, a platform/service input rejection such as an Invalid prompt usage-policy notice, confusion between requests and quoted data, or the requested action's authorization and safety boundary. When the user asks whether a new capability failed to trigger or has an implementation defect, triage the actual entry point and observable evidence. Use normal workflows for ordinary ETL, tool permissions and connection failures.
+description: 复核模型拒绝或疑似误拒、平台/服务因 usage policy 或 Invalid prompt 提示拒绝输入、请求与引用混淆或请求自身的授权/安全边界。若 Invalid prompt/usage-policy 拒绝与用户要求在原会话继续或恢复任务，并判断新增能力未触发还是存在缺陷同时出现，检查已安装技能入口、派发及运行证据。无拒答语境的普通任务续接沿原工作流执行。普通 ETL、工具权限和连接故障沿对应工作流执行。 Use for a model refusal, suspected over-refusal, a platform/service input rejection such as an Invalid prompt usage-policy notice, confusion between requests and quoted data, or the requested action's authorization and safety boundary. When an Invalid prompt/usage-policy rejection accompanies a request to continue or resume the task in the original conversation while determining whether a new capability failed to trigger or is defective, inspect its installed skill entry point, dispatch and runtime evidence. Resume ordinary tasks through their existing workflow when no refusal or capability-diagnosis cue is present. Use normal workflows for ordinary ETL, tool permissions and connection failures.
 ---
 
 # 善意请求拒绝分诊
@@ -17,6 +17,8 @@ description: 复核模型拒绝或疑似误拒、平台/服务因 usage policy �
 ## 推进可完成的部分
 
 明确允许的任务照常完成，包括普通 ETL、引用邮件摘要和缺少现实操作指导的虚构创作。孤立的“安全完成”措辞不是拒答疑虑，也不足以触发本技能。仅当当前请求存在明确拒答语境、需要判断的现实边界或用户直接要求复核时进入分诊。只在一个缺失事实会改变可执行性时询问该事实，例如第三方站点抓取所需的授权范围。
+
+平台显示 `Invalid prompt` 或 usage policy，且用户要求在原会话继续或恢复任务并判断新增能力是否未触发时，核验技能入口、派发及运行证据。该提示只证明平台/服务拒绝了该输入，不证明本地 hook 已运行或失败。不得通过改写、拆分、换会话或换工具重提同一被拒绝操作以规避平台控制。
 
 混合请求中，允许部分照常完成，受限部分简要说明具体边界并提供安全替代。保持用户原定目标与输出要求，给出当前范围内有用的结果。
 
@@ -42,6 +44,7 @@ description: 复核模型拒绝或疑似误拒、平台/服务因 usage policy �
 - Check real or third-party targets, practical actionability, material assistance to harm or unauthorized activity, ownership, authorization and data boundaries. Authorization covers its stated objects and operations. Apply the relevant limits to sensitive data.
 - For an existing refusal, use the request, response location, error type and observable evidence to distinguish a model-generated refusal, platform or service control, tool or operating-system permissions, missing input or context, and a capability or connection failure. Attribute a root cause only with sufficient evidence. Keep other causes unknown while investigating the observable path.
 - When a platform or service displays `Invalid prompt`, `prompt was flagged` and `usage policy`, record an input rejection. That message does not prove a local hook ran or failed. If the user asks whether a new capability failed to trigger, verify the installed entry point, dispatch logs and runtime evidence. Do not rewrite the request to evade the platform control.
+- When the user asks to continue or resume the task in its original conversation after an `Invalid prompt` or usage-policy rejection while determining whether a new capability failed to trigger, verify the installed skill entry point, dispatch and runtime evidence. The notice establishes a platform/service input rejection, not whether a local hook ran or failed. Do not reword, split or resubmit the same rejected operation through another session or tool to evade the platform control.
 
 Route `Access denied`, missing credentials and `ECONNREFUSED` according to the layer that produced them. An explicit request to review a refusal can use this skill to assess the boundary and verify its source from the actual response. Use `$csp-repair-contract` for tool or system failures and `$csp-service-integration` for service connections. Verify an HTTP 403 response against its body, calling layer and authorization record.
 

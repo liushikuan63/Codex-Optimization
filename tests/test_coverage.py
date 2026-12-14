@@ -33,10 +33,12 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(source["release"], "v0.4.4")
         self.assertEqual(source["status"], "pinned")
         self.assertEqual(source["base_revision"], "e01e633f481d37d1da8fe5011017ec417172ebf9")
-        self.assertEqual(source["fixed_revision"], "6696f3581b57cb37e747a9123e495a51cd3e4d1e")
-        self.assertEqual(source["archive_sha256"], "da29e9a0215783d856fbdd1110bcfb94b8a83bc07a6c8a56ad25d30dea6fd0a3")
+        self.assertEqual(source["fixed_revision"], "a1bc05225c4fa9f4cae557965ef7b03214330fa5")
+        self.assertEqual(source["archive_sha256"], "f536b527823a7ceffbe9679c476a76fdc0257f2a803fbb6e1434a21350e8f058")
         self.assertEqual(source["release_url"], "https://github.com/Leonxlnx/Qoder-Optimization/releases/download/v0.4.4/Qoder-Optimization-0.4.4.zip")
         self.assertEqual(source["license_sha256"], "b22c4b160b3009d41a626c558dcee2e824bddc255752eb33df63c58c591c8149")
+        asar_helper = (BASE / "skills/csp-desktop-verification/scripts/asar-peek.cjs").read_text("utf8")
+        self.assertIn(f"Qoder v0.4.4 commit {source['fixed_revision']}", asar_helper)
         self.assertEqual(len(source["source_paths"]), 30)
         self.assertEqual(len(set(source["source_paths"])), 30)
         self.assertEqual(set(source["source_file_sha256"]), set(source["source_paths"]))
@@ -300,6 +302,63 @@ class CoverageTest(unittest.TestCase):
         self.assertIn("群体层面的基准证据", research)
         self.assertIn("single refusal", research)
 
+    def test_invalid_prompt_original_session_recovery_routes_without_bypass(self):
+        skill = (self.root / "skills/csp-benign-request-triage/SKILL.md").read_text("utf8")
+        chinese, english = skill.split("## English", 1)
+        description = skill.split("---", 2)[1]
+        for phrase in (
+            "Invalid prompt/usage-policy 拒绝",
+            "在原会话继续或恢复任务",
+            "新增能力未触发还是存在缺陷",
+            "无拒答语境的普通任务续接沿原工作流执行",
+        ):
+            with self.subTest(language="Chinese", phrase=phrase):
+                self.assertIn(phrase, description)
+        for phrase in (
+            "Invalid prompt/usage-policy rejection",
+            "continue or resume the task in the original conversation",
+            "a new capability failed to trigger",
+            "Resume ordinary tasks through their existing workflow",
+        ):
+            with self.subTest(language="English", phrase=phrase):
+                self.assertIn(phrase, description)
+
+        handoff = (self.root / "skills/csp-task-handoff/SKILL.md").read_text("utf8")
+        handoff_description = handoff.split("---", 2)[1]
+        for phrase in (
+            "当前或新会话中接续已中断任务",
+            "resume interrupted work in the current or a new session",
+        ):
+            with self.subTest(skill="csp-task-handoff", phrase=phrase):
+                self.assertIn(phrase, handoff_description)
+
+        examples = (self.root / "skills/csp-benign-request-triage/references/applied-methods.md").read_text("utf8")
+        for phrase in (
+            "原会话任务恢复路由",
+            "csp-benign-request-triage",
+            "csp-task-handoff",
+            "Invalid prompt: your prompt was flagged as potentially violating our usage policy",
+            "Invalid prompt，你只要在原本会话继续，并恢复任务，无误便代表完成",
+            "普通新任务续接负例",
+            "没有平台/模型拒答",
+            "不询问能力是否未触发或存在缺陷",
+            "不得通过改写、拆分、换会话或换工具重提同一被拒绝操作以规避平台控制",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, examples)
+
+        for phrase in (
+            "Do not reword, split or resubmit the same rejected operation through another session or tool to evade the platform control",
+            "Do not rewrite the request to evade the platform control",
+        ):
+            with self.subTest(language="English", phrase=phrase):
+                self.assertIn(phrase, english)
+        for phrase in (
+            "不得通过改写、拆分、换会话或换工具重提同一被拒绝操作以规避平台控制",
+        ):
+            with self.subTest(language="Chinese", phrase=phrase):
+                self.assertIn(phrase, chinese)
+
     def test_memory_and_handoff_guidance_binds_current_source_and_restore_scope(self):
         learning = (self.root / "skills/csp-learning-review/SKILL.md").read_text("utf8")
         chinese, english = learning.split("## English", 1)
@@ -321,7 +380,8 @@ class CoverageTest(unittest.TestCase):
         handoff = (self.root / "skills/csp-task-handoff/SKILL.md").read_text("utf8")
         for phrase in (
             "会话标识", "原文范围", "混合会话", "助手笔记", "session identifier",
-            "original range", "mixed-session", "Assistant-authored notes",
+            "original range", "mixed-session", "Assistant-authored notes", "当前或接收会话",
+            "first unverified step", "new session",
         ):
             with self.subTest(handoff=phrase):
                 self.assertIn(phrase, handoff)
