@@ -58,7 +58,14 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(hashlib.sha256(package_manifest).hexdigest(), "c917f7f1b0c3b1af85b084805364e62d5ee82e20ce7246c2bd3c68e0272e106d")
         self.assertEqual(hashlib.sha256(package_paths).hexdigest(), "0cb90a91be7a65000419d0f2f56781b0bcba2ff2eb1df8b18454757c44e98933")
         self.assertEqual(hashlib.sha256(source_only_paths).hexdigest(), "b18391d4a3ee7b4e0ff9dd5c8d3d5a11a8e9ed37fe052f907394f069aa000223")
-        self.assertEqual(source["public_asset_verification"], {"status": "pending", "sha256": None, "verified_at": None})
+        self.assertEqual(source["public_asset_verification"], {
+            "status": "verified",
+            "url": "https://github.com/liushikuan63/Qoder-Optimization/releases/tag/v0.4.4",
+            "sha256": "323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09",
+            "verified_at": "2026-12-14T17:06:04Z",
+            "scope": "core ZIP only",
+            "auxiliary_assets": "unverified: CDN returned HTTP 502",
+        })
 
     def test_missing_skill_is_named(self):
         skill = "csp-api-contracts"

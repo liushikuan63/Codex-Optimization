@@ -358,9 +358,12 @@
     ],
     "license_sha256": "b22c4b160b3009d41a626c558dcee2e824bddc255752eb33df63c58c591c8149",
     "public_asset_verification": {
-      "status": "pending",
-      "sha256": null,
-      "verified_at": null
+      "status": "verified",
+      "url": "https://github.com/liushikuan63/Qoder-Optimization/releases/tag/v0.4.4",
+      "sha256": "323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09",
+      "verified_at": "2026-12-14T17:06:04Z",
+      "scope": "core ZIP only",
+      "auxiliary_assets": "unverified: CDN returned HTTP 502"
     },
     "archive_bytes": 7247385,
     "core_package_sha256": {
