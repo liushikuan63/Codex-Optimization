@@ -13,7 +13,7 @@
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
-| 0.3.6 候选 | 适配 Qoder v0.4.4 的 8 类分诊与 schema-v3 表格覆盖契约，补强来源/归档恢复审查，并提供只读 ASAR 字节搜索 helper。Qoder 源提交 `a1bc05225c4fa9f4cae557965ef7b03214330fa5` 与逐文件哈希已固定，本地核心 ZIP SHA-256 `f536b527823a7ceffbe9679c476a76fdc0257f2a803fbb6e1434a21350e8f058`，公开 ZIP 读回仍待验证 | 候选验证中 |
+| 0.3.6 候选 | 适配 Qoder v0.4.4 的 8 类分诊与 schema-v3 表格覆盖契约，补强来源/归档恢复审查，并提供只读 ASAR 字节搜索 helper。Qoder 源提交 `1039ae379c2bbd5cab2c105a224d7868d2ecc81d` 与逐文件哈希已固定，本地核心 ZIP SHA-256 `0de58f6cc0c0d5e94668ad1e7bd61a33fd2603300d65c52f620b37333124452a`，公开 ZIP 读回仍待验证 | 候选验证中 |
 | 0.3.5 | 记忆摄入、召回与存储处置边界；Codex hooks 写入与导入拒绝、读取扫描；按需误拒分诊与修复分诊；受影响数据表格的 fail-closed 量测约定 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.5/Codex-Optimization-v0.3.5.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.5) |
 | 0.3.4 | 明确视觉等价迁移的基线与差异对照 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.4/Codex-Optimization-v0.3.4.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.4) |
 | 0.3.3 | 跨模块/高风险改动的用户旅程索引、范围实测与漂移修正复验 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.3/Codex-Optimization-v0.3.3.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.3) |
