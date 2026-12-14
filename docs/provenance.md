@@ -39,7 +39,7 @@ Qoder v0.3.8 中的 `visual-parity` 方法取自 Cursor 插件仓库 pstack 的�
 | `verify-ui-in-browser` | `csp-browser-acceptance` 声明 schema-v3 独立 coverage manifest、唯一 `page/name`、预期行列集合和稳定路由 key；本包不附带量测采集器或上游断言脚本 |
 | `electron-asar-code-forensics`、`hid-device-protocol-probe` | `csp-desktop-verification` 提供 `asar-peek.cjs` 的只读字节搜索/受限声明定位，另适配 HID 错误码来源、同步 I/O 取消线程和主动探测边界；本包不提供 ASAR 解包/执行或 HID 探针 |
 
-`asar-peek.cjs` 是按本包边界改写的上游 MIT 适配，来源方法文件为 `electron-asar-code-forensics` 中的 `asar-peek.cjs`。它只搜索原始字节并尝试定位受限 JavaScript 声明边界，不解析 ASAR 目录、不抽取成员，也不执行应用代码。自测只证明脚本夹具行为。归档格式、目标应用版本、实际加载路径和运行行为属于 host/environment-boundary，需由目标主机上的应用包、日志或受控流程独立确认。v0.4.4 固定源码 URL、逐文件哈希及 MIT LICENSE 哈希已记录于 `inventory.json`；公开 ZIP 字节读回仍待验证，完整发布门禁尚未完成。
+`asar-peek.cjs` 是按本包边界改写的上游 MIT 适配，来源方法文件为 `electron-asar-code-forensics` 中的 `asar-peek.cjs`。它只搜索原始字节并尝试定位受限 JavaScript 声明边界，不解析 ASAR 目录、不抽取成员，也不执行应用代码。自测只证明脚本夹具行为。归档格式、目标应用版本、实际加载路径和运行行为属于 host/environment-boundary，需由目标主机上的应用包、日志或受控流程独立确认。v0.4.4 固定源码 URL、公开发布页、逐文件哈希及 MIT LICENSE 哈希已记录于 `inventory.json`；公开 ZIP 字节读回仍待验证，完整发布门禁尚未完成。
 
 这批方法不使 Codex 具备 Qoder 的 Continuity、Context Governor、SQLite 隔离器或自动归档恢复器。`csp-learning-review` 提供来源核验、已授权维护入口的事务隔离检查、精确归档成员核对和 `EXDEV` 恢复阶段验收条件；实际存储操作仍依赖目标宿主受支持的维护入口。memory hook 只处理经过现有 hook 的工具事件，不绑定 transcript/checkpoint 原文字节，不拦截 Codex 内部自动持久化。技能路由例与 JSON hook 测试分别覆盖人工说明和脚本行为，自动派发、host trust 与真实客户端效果须在目标会话另验。当前适配落点如下。
 

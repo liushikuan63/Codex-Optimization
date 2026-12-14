@@ -18,9 +18,9 @@
 
 ## 数据表格的量测完整性 | Table-specific measurement checks
 
-使用 Qoder schema v3 时，从独立来源声明预期页面、表名以及行列索引，再与实测集合比较。只有内联 coverage 或未采集到滚动窗口，覆盖结论为 `INCONCLUSIVE`。新增或移动控件还需在真实视口检查其相对同组控件的位置、邻近内容有无遮挡，并保留截图或坐标。
+使用 Qoder schema v3 时，从独立来源声明预期页面、表名以及行列索引，再与实测集合比较。虚拟列表须在 coverage 与量测中明确标记，并为预期行和实测行提供唯一、稳定的 `rowId`，同时核对行索引与行 ID 集合；虚拟窗口复用 DOM 行时，不能只凭可见行索引声称覆盖完整。coverage manifest 必须是独立文件，若它与量测文件是同一文件，即使使用别名路径也必须拒绝。只有内联 coverage 或未采集到滚动窗口，覆盖结论为 `INCONCLUSIVE`。新增或移动控件还需在真实视口检查其相对同组控件的位置、邻近内容有无遮挡，并保留截图或坐标。
 
-页面键必须与独立 coverage manifest 使用同一种稳定路由标识。普通 pathname 路由可使用 `location.pathname + location.search`；hash 路由使用项目 router 提供的规范化路径键。避免用 `location.href`、origin 或端口作为 page key，否则相同页面会因运行主机变化而与 manifest 不匹配。
+页面键必须与独立 coverage manifest 使用同一种稳定路由标识。pathname 路由默认仅使用 `location.pathname`，排除查询参数；只有路由身份确实依赖查询状态时，才显式加入经脱敏、规范化的参数白名单。不得直接并入 `location.search`，也不得把凭据、会话值或任意用户数据纳入键。hash 路由使用项目 router 提供的规范化路径键。避免用 `location.href`、origin 或端口作为 page key。
 
 只在受影响入口包含数据表格或网格时使用本节。先从路由和真实状态确定要检查的表格、弹窗、页签、语言、主题和视口。没有表格的普通页面验收不需要执行表格判据。把产品约定与机器可测条件分开，只有用户或项目已有的要求才成为阈值。
 
@@ -61,9 +61,9 @@ function readLayout(panel, control) {
 
 ## Measurement integrity for data tables
 
-For Qoder schema v3, declare the expected page, table name and row and column indexes independently of the capture, then compare the sets. Inline coverage alone or a missing scroll window leaves coverage `INCONCLUSIVE`. For a moved control, inspect its position within its group and any overlap with adjacent content in the actual viewport. Retain a screenshot or coordinates. [Qoder v0.4.0 measurement contract](https://github.com/liushikuan63/Qoder-Optimization/blob/150c86a1d099911ccb38c83b002cee8ce2d2890d/skills/verify-ui-in-browser/scripts/measurement-contract.cjs)
+For Qoder schema v3, declare the expected page, table name and row and column indexes independently of the capture, then compare the sets. Virtualized tables must be marked in both coverage and measurements, carry unique stable `rowId` values for expected and measured rows, and match both row-index and row-ID sets. Visible indexes alone do not prove coverage when the virtual window recycles DOM rows. Keep the coverage manifest in a separate file and reject it if it resolves to the same file as the measurements, including through an alias path. Inline coverage alone or a missing scroll window leaves coverage `INCONCLUSIVE`. For a moved control, inspect its position within its group and any overlap with adjacent content in the actual viewport. Retain a screenshot or coordinates. [Qoder v0.4.0 measurement contract](https://github.com/liushikuan63/Qoder-Optimization/blob/150c86a1d099911ccb38c83b002cee8ce2d2890d/skills/verify-ui-in-browser/scripts/measurement-contract.cjs)
 
-Use the same stable route key in the capture and independent coverage manifest. For a pathname router, `location.pathname + location.search` avoids machine-specific origins and ports. For hash routing, use the project's normalized router key. Do not use `location.href` as the page key.
+Use the same stable route key in the capture and independent coverage manifest. For a pathname router, default to `location.pathname` and exclude query parameters. Include query state only when route identity requires it, using an explicit allowlist whose values are scrubbed and normalized. Never append raw `location.search` or include credentials, session values or arbitrary user data. For hash routing, use the project's normalized router key. Do not use `location.href`, origin or port as the page key.
 
 Use this section only when an affected route contains a data table or grid. Derive the table, dialog, tab, locale, theme, state and viewport from the changed behavior and actual routes. An ordinary page without a table does not need these table-specific checks. Keep product expectations separate from machine-measurable predicates. A threshold becomes binding only when the user or project has defined it.
 

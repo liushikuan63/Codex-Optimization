@@ -36,7 +36,7 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(source["fixed_revision"], "f7c15213249753077a5277c25f992855f1596727")
         self.assertEqual(source["archive_sha256"], "323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09")
         self.assertEqual(source["archive_bytes"], 7247385)
-        self.assertEqual(source["release_url"], "https://github.com/liushikuan63/Qoder-Optimization/releases/download/v0.4.4/Qoder-Optimization-0.4.4.zip")
+        self.assertEqual(source["release_url"], "https://github.com/liushikuan63/Qoder-Optimization/releases/tag/v0.4.4")
         self.assertEqual(source["license_sha256"], "b22c4b160b3009d41a626c558dcee2e824bddc255752eb33df63c58c591c8149")
         asar_helper = (BASE / "skills/csp-desktop-verification/scripts/asar-peek.cjs").read_text("utf8")
         self.assertIn(f"Qoder v0.4.4 commit {source['fixed_revision']}", asar_helper)
@@ -441,7 +441,9 @@ class CoverageTest(unittest.TestCase):
         chinese, english = reference.split("## Measurement integrity for data tables", 1)
         chinese_contract = chinese.split("## 数据表格的量测完整性", 1)[1]
         for phrase in (
-            "location.pathname + location.search",
+            "默认仅使用 `location.pathname`",
+            "经脱敏、规范化的参数白名单",
+            "不得直接并入 `location.search`",
             "hash 路由使用项目 router",
             "避免用 `location.href`",
         ):
@@ -485,9 +487,14 @@ class CoverageTest(unittest.TestCase):
                 "Missing, repeated or simultaneous mode options",
                 "known-good and defective samples",
                 "does not include a table collector or assertion scripts",
-                "location.pathname + location.search",
+                "unique stable `rowId` values",
+                "match both row-index and row-ID sets",
+                "same file",
+                "default to `location.pathname`",
+                "explicit allowlist whose values are scrubbed and normalized",
+                "Never append raw `location.search`",
                 "For hash routing, use the project's normalized router key",
-                "Do not use `location.href` as the page key",
+                "Do not use `location.href`, origin or port as the page key",
             )),
         }
         for language, (section, required_phrases) in contracts.items():

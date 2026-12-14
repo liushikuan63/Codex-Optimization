@@ -244,7 +244,7 @@
     "base_revision": "e01e633f481d37d1da8fe5011017ec417172ebf9",
     "fixed_revision": "f7c15213249753077a5277c25f992855f1596727",
     "archive_sha256": "323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09",
-    "release_url": "https://github.com/liushikuan63/Qoder-Optimization/releases/download/v0.4.4/Qoder-Optimization-0.4.4.zip",
+    "release_url": "https://github.com/liushikuan63/Qoder-Optimization/releases/tag/v0.4.4",
     "license": "MIT",
     "scope": [
       "desktop-update-push-triage",
