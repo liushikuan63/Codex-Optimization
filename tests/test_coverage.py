@@ -33,9 +33,10 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(source["release"], "v0.4.4")
         self.assertEqual(source["status"], "pinned")
         self.assertEqual(source["base_revision"], "e01e633f481d37d1da8fe5011017ec417172ebf9")
-        self.assertEqual(source["fixed_revision"], "1039ae379c2bbd5cab2c105a224d7868d2ecc81d")
-        self.assertEqual(source["archive_sha256"], "0de58f6cc0c0d5e94668ad1e7bd61a33fd2603300d65c52f620b37333124452a")
-        self.assertEqual(source["release_url"], "https://github.com/Leonxlnx/Qoder-Optimization/releases/download/v0.4.4/Qoder-Optimization-0.4.4.zip")
+        self.assertEqual(source["fixed_revision"], "f7c15213249753077a5277c25f992855f1596727")
+        self.assertEqual(source["archive_sha256"], "323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09")
+        self.assertEqual(source["archive_bytes"], 7247385)
+        self.assertEqual(source["release_url"], "https://github.com/liushikuan63/Qoder-Optimization/releases/download/v0.4.4/Qoder-Optimization-0.4.4.zip")
         self.assertEqual(source["license_sha256"], "b22c4b160b3009d41a626c558dcee2e824bddc255752eb33df63c58c591c8149")
         asar_helper = (BASE / "skills/csp-desktop-verification/scripts/asar-peek.cjs").read_text("utf8")
         self.assertIn(f"Qoder v0.4.4 commit {source['fixed_revision']}", asar_helper)
@@ -44,9 +45,19 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(set(source["source_file_sha256"]), set(source["source_paths"]))
         self.assertTrue(all(re.fullmatch(r"[0-9a-f]{64}", digest) for digest in source["source_file_sha256"].values()))
         self.assertEqual(len(source["core_package_paths"]), 26)
+        self.assertEqual(set(source["core_package_sha256"]), set(source["core_package_paths"]))
+        self.assertTrue(all(re.fullmatch(r"[0-9a-f]{64}", digest) for digest in source["core_package_sha256"].values()))
         self.assertEqual(len(source["source_only_paths"]), 4)
         self.assertEqual(set(source["core_package_paths"]) | set(source["source_only_paths"]), set(source["source_paths"]))
         self.assertFalse(set(source["core_package_paths"]) & set(source["source_only_paths"]))
+        source_manifest = json.dumps(source["source_file_sha256"], sort_keys=True, separators=(",", ":")).encode()
+        package_manifest = json.dumps(source["core_package_sha256"], sort_keys=True, separators=(",", ":")).encode()
+        package_paths = json.dumps(sorted(source["core_package_paths"]), separators=(",", ":")).encode()
+        source_only_paths = json.dumps(sorted(source["source_only_paths"]), separators=(",", ":")).encode()
+        self.assertEqual(hashlib.sha256(source_manifest).hexdigest(), "f087b27a6415f00bc4136723a561b6078e333b7808aad6f6bbd03b7bcf7d581f")
+        self.assertEqual(hashlib.sha256(package_manifest).hexdigest(), "c917f7f1b0c3b1af85b084805364e62d5ee82e20ce7246c2bd3c68e0272e106d")
+        self.assertEqual(hashlib.sha256(package_paths).hexdigest(), "0cb90a91be7a65000419d0f2f56781b0bcba2ff2eb1df8b18454757c44e98933")
+        self.assertEqual(hashlib.sha256(source_only_paths).hexdigest(), "b18391d4a3ee7b4e0ff9dd5c8d3d5a11a8e9ed37fe052f907394f069aa000223")
         self.assertEqual(source["public_asset_verification"], {"status": "pending", "sha256": None, "verified_at": None})
 
     def test_missing_skill_is_named(self):
@@ -445,6 +456,9 @@ class CoverageTest(unittest.TestCase):
                 "没有操作按钮的表格不应",
                 "显式声明是否存在固定列及其位置",
                 "`scrolledToEnd`",
+                "实际产生位移的内层视口",
+                "范围变化或未到边界时再定位一次",
+                "RTL 滚动适配器明确失败",
                 "逻辑 `start/end`",
                 "键盘和触屏",
                 "焦点可见",
@@ -461,6 +475,9 @@ class CoverageTest(unittest.TestCase):
                 "does not need the button-wrapping predicate",
                 "Declare explicitly whether fixed columns exist",
                 "`scrolledToEnd` evidence",
+                "inner viewport that actually moves",
+                "Retry once if the range changes",
+                "an explicit RTL adapter failure",
                 "logical `start` and `end` alignment",
                 "keyboard and touch",
                 "visible focus",
