@@ -46,7 +46,7 @@ Keep the first failure, version, environment, command and minimal input. When re
 
 ## R11 · Verification
 
-Choose checks that distinguish old from new behavior. Count executed, failed and skipped cases. Match important requirements to evidence from the final revision; identify compile-only checks, substitutes and untested paths.
+Choose checks that distinguish old from new behavior. Count executed, failed and skipped cases. Match important requirements to evidence from the final revision; identify compile-only checks, substitutes and untested paths. For 3D scenes, inspect the final browser rendering from multiple views and close-ups, then measure selected part pairs and key poses from world-space triangles. Record units, clearance thresholds, uncertainty and coverage. Screenshots establish visual results while mesh measurements establish geometric clearance.
 
 ## R12 · User interfaces
 

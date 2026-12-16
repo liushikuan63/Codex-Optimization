@@ -29,7 +29,7 @@
 | [前端框架变更](../skills/csp-frontend-frameworks/SKILL.md) | 走真实路由，核对框架变更后的加载与状态恢复。 |
 | [键盘与无障碍](../skills/csp-frontend-a11y/SKILL.md) | 用键盘操作并核对焦点、控件名称与错误提示。 |
 | [界面设计与排版](../skills/csp-ui-design-review/SKILL.md) | 检查层次、排版、对比度、长文本和异常状态。 |
-| [浏览器验收](../skills/csp-browser-acceptance/SKILL.md) | 在不同宽高走完关键流程，定位白屏或一直加载。 |
+| [浏览器验收](../skills/csp-browser-acceptance/SKILL.md) | 走完关键流程，检查动态画面和指定 3D 网格间隙。 |
 | [检查图像局部细节](../skills/csp-visual-detail/SKILL.md) | 按原图坐标查小字、透明边与单像素线条。 |
 | [迁移界面视觉等价对照](../skills/csp-visual-parity/SKILL.md) | 仅在明确要求迁移界面与指定参考视觉等价时，对照基线和差异。 |
 | [小程序与小游戏运行验证](../skills/csp-miniapp-runtime/SKILL.md) | 分别核对开发工具和真机上的生命周期与权限。 |

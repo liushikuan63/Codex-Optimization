@@ -29,7 +29,7 @@ Choose by task. Each link opens the installed entry, including both languages. I
 | [Frontend framework changes](../skills/csp-frontend-frameworks/SKILL.md) | Exercise routes, loading and state restoration after a framework change. |
 | [Keyboard and accessibility](../skills/csp-frontend-a11y/SKILL.md) | Complete the flow by keyboard and check focus, names and errors. |
 | [Interface design and typography](../skills/csp-ui-design-review/SKILL.md) | Review hierarchy, typography, contrast, long labels and error states. |
-| [Browser acceptance](../skills/csp-browser-acceptance/SKILL.md) | Exercise the affected route at different sizes or diagnose a loading page. |
+| [Browser acceptance](../skills/csp-browser-acceptance/SKILL.md) | Exercise the affected route, inspect dynamic rendering and measure selected 3D mesh clearances. |
 | [Image detail inspection](../skills/csp-visual-detail/SKILL.md) | Inspect small text, transparent edges and one-pixel lines by source coordinates. |
 | [Visual parity for UI migrations](../skills/csp-visual-parity/SKILL.md) | Compare a migration with a named reference only when visual equivalence is explicit. |
 | [Mini app and game runtime](../skills/csp-miniapp-runtime/SKILL.md) | Check lifecycle and permissions in development tools and on a device. |
