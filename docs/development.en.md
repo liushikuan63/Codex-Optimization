@@ -13,7 +13,7 @@ python -m unittest discover -s tests -v
 
 The tests run installs, removals, read-only verification, link checks and Codex hook JSON fixtures in temporary projects. The hooks adapter only reads standard input and never opens active memory or SQLite. `--help` does not load `config.toml`, so it cannot verify hook configuration. For host verification, use an isolated `CODEX_HOME`, start a new session in a temporary project, then confirm `SessionStart`, a read warning and a write denial. Check skill discovery, project instructions and a real MCP documentation query separately. Appearing in a list only shows registration.
 
-The triangle exporter and mesh-clearance scripts require Node.js 18 or later and add no npm dependencies. The Python suite runs their regression tests when Node is available. CI pins Node 22, and a local run without Node reports the case as skipped.
+The workflow comparator, triangle exporter and mesh-clearance scripts require Node.js 18 or later and add no npm dependencies. The Python suite runs their regression tests when Node is available. CI pins Node 22, and a local run without Node reports the case as skipped.
 
 ## Writing the guides
 

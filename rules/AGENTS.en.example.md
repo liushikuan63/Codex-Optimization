@@ -86,6 +86,8 @@ Inspect the final diff and contents before release. Install the actual artifact 
 
 ## R21 · Learning and skills
 
+For repeated corrections or explicit workflow improvement requests, use `csp-learning-review` to check scoped counterexamples and compare edits on the same task. Rerun combined edits. Honor a pause on automatic recording and adjustments.
+
 Retain reusable lessons only as authorized. When a correction generalizes, record when it applies, what to do and a counterexample. Prefer updating an existing guide or check. Load skills for relevant tasks. On updates check licensing, triggers, dependencies, discovery and rollback; replace private paths with portable instructions.
 
 ## R22 · Release coverage

@@ -14,7 +14,7 @@ Choose by task. Each link opens the installed entry, including both languages. I
 | [Parallel changes to a repository](../skills/csp-parallel-write/SKILL.md) | Assign files to concurrent writers and verify the integrated result. |
 | [Task handoff and recovery](../skills/csp-task-handoff/SKILL.md) | Recover the workspace, verified results and next action on handoff. |
 | [Skill adoption](../skills/csp-skill-adoption/SKILL.md) | Review provenance, licensing, dependencies and discovery after installation. |
-| [Review and roll back learned practices](../skills/csp-learning-review/SKILL.md) | Decide when to retain a lesson and how to reverse it when counterexamples emerge. |
+| [Review and roll back learned practices](../skills/csp-learning-review/SKILL.md) | Compare workflow edits, retest combinations, recall scoped evidence and handle regressions or retractions. |
 | [Benign request triage](../skills/csp-benign-request-triage/SKILL.md) | Review a model refusal or the requested action's authorization/safety boundary, locating the refusal source from actual responses. Tool permissions and connection errors follow their troubleshooting workflows. |
 | [API contracts](../skills/csp-api-contracts/SKILL.md) | Check clients, pagination, errors and duplicate requests before changing an API. |
 | [Backend service boundaries](../skills/csp-backend-services/SKILL.md) | Trace ownership of timeouts, caches, retries and graceful shutdown. |

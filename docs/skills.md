@@ -14,7 +14,7 @@
 | [并行修改仓库](../skills/csp-parallel-write/SKILL.md) | 为并行修改分配文件，核验集成结果。 |
 | [长任务交接与恢复](../skills/csp-task-handoff/SKILL.md) | 接手任务时核对工作区、已验证结果和下一步。 |
 | [维护技能集合](../skills/csp-skill-adoption/SKILL.md) | 审查来源、许可、依赖与安装后的技能发现。 |
-| [经验采纳与回退](../skills/csp-learning-review/SKILL.md) | 决定何时保留经验，以及发现反例时怎样撤销。 |
+| [经验采纳与回退](../skills/csp-learning-review/SKILL.md) | 对照自进化候选、复测组合，按范围召回经验并处理反例与撤回。 |
 | [善意请求拒绝分诊](../skills/csp-benign-request-triage/SKILL.md) | 复核模型拒答或请求自身授权/安全边界，依实际响应区分拒绝来源。工具权限与连接错误沿对应排障流程。 |
 | [接口契约](../skills/csp-api-contracts/SKILL.md) | 改接口时检查旧客户端、分页、错误和重复请求。 |
 | [后端服务边界](../skills/csp-backend-services/SKILL.md) | 找出超时、缓存、重试或优雅关闭的负责人。 |

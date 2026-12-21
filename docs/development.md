@@ -13,7 +13,7 @@ python -m unittest discover -s tests -v
 
 测试在临时项目里运行安装、卸载、只读核对、引用检查和 Codex hook JSON 夹具。hooks 适配器只在标准输入上工作，不打开活动 memory 或 SQLite。`--help` 不会加载 `config.toml`，因此不能用来验收 hook 配置。实机验证需用隔离的 `CODEX_HOME` 和临时项目启动新会话，再分别确认 `SessionStart`、读取提示和写入拒绝。Codex 是否发现技能、是否加载项目规则，以及 MCP 是否能实际查一次文档，都要单独验证；出现在列表里只能说明已登记。
 
-三角面导出和网格间隙脚本需要 Node.js 18 或更高版本，不增加 npm 依赖。Python 测试套件在 Node 可用时会运行其回归用例，CI 固定 Node 22；本地缺少 Node 时该项会明确标为跳过。
+自进化比较器、三角面导出和网格间隙脚本需要 Node.js 18 或更高版本，不增加 npm 依赖。Python 测试套件在 Node 可用时会运行其回归用例，CI 固定 Node 22；本地缺少 Node 时该项会明确标为跳过。
 
 ## 说明怎么写
 
