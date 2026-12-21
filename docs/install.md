@@ -55,10 +55,22 @@ python -X utf8 -m unittest tests.test_codex_memory_safety -v
 
 ## 升级与卸载
 
+从新包目录更新**已经安装的技能**。项目安装用同一个 `--project "<项目目录>"`，用户安装用 `--user`。两处都装过时分别检查。[Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) 会分别列出项目和用户目录的同名技能。在列表中查找 `csp-learning-review`，确认目标路径和说明均为新版。
+
+~~~text
+python scripts/manage_skills.py verify --user
+python scripts/manage_skills.py upgrade --user
+python scripts/manage_skills.py verify --user
+~~~
+
+`upgrade` 允许更新已核对的 0.1.0 至 0.3.6 发行版和 0.3.7 的 b8cf0b1 候选。它核对收据、旧版文件摘要和磁盘内容，先在 `.agents/csp-backup-*.zip` 保存并回读完整旧文件和收据，再更新有变化的文件。已有定制或来源无法匹配时会停止。0.3.4 的 33 项升级后仍为 33 项，核验会显示原选择版本。重复升级已匹配的内容会直接结束。
+
+回退时先用新包执行 `verify`，确认没有后续修改，再用它卸载已管理的技能，把本次备份解压到原 `.agents/skills` 目录并用旧版核验。若更新因断电等意外中断，先核对差异和备份，再恢复受影响的文件。
+
 从分享包目录运行：
 
 ```text
 python scripts/manage_skills.py uninstall --project "<项目目录>"
 ```
 
-使用与原安装相同的项目路径或 `--user`。升级时，先卸载旧版，确认卸载成功，再从新版目录依次运行 `plan`、`install` 和 `verify`。卸载发现被修改的文件就会停止。先把自己的改动备份到技能目录外，再决定保留定制版还是恢复原版后升级。若安装被中断，见[问题排查](development.md#问题排查)。
+使用与原安装相同的项目路径或 `--user`。如需改为完整安装当前版的 35 项，先卸载旧版，确认卸载成功，再从新版目录依次运行 `plan`、`install` 和 `verify`。卸载发现被修改的文件就会停止。先把自己的改动备份到技能目录外，再决定保留定制版还是恢复原版后升级。若安装被中断，见[问题排查](development.md#问题排查)。

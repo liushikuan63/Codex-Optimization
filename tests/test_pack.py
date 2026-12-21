@@ -2,10 +2,13 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+import zipfile
 
 from PIL import Image
 
@@ -130,6 +133,98 @@ class PackTest(unittest.TestCase):
         self.assertIn(f"Skills directory: {expected_root}", result.stdout)
         self.assertIn("Status: NOT_INSTALLED", result.stdout)
         self.assertFalse((fake_home / ".agents").exists())
+
+    def old_install(self, version="0.3.4"):
+        self.command("install")
+        marker = self.target / RECEIPT
+        receipt = json.loads(marker.read_bytes())
+        receipt["version"] = version
+        omitted = ["csp-repair-contract", "csp-benign-request-triage"]
+        if version != "0.3.4":
+            omitted.append("csp-visual-parity")
+        for name in omitted:
+            shutil.rmtree(self.target / name)
+            del receipt["files"][name]
+        skill = self.target / "csp-learning-review"
+        for rel in ("scripts/compare-probes.cjs", "scripts/replay-references.py", "references/compare-probes.md"):
+            (skill / rel).unlink()
+            del receipt["files"][skill.name][rel]
+        (skill / "scripts").rmdir()
+        (skill / "SKILL.md").write_bytes(b"old learning workflow")
+        receipt["files"][skill.name]["SKILL.md"] = hashlib.sha256(b"old learning workflow").hexdigest()
+        marker.write_text(json.dumps(receipt), encoding="utf8")
+        return receipt
+
+    def test_historical_receipt_membership_is_checked_before_upgrade_and_removal(self):
+        for version in ("0.3.0", "0.3.3", "0.3.4"):
+            with self.subTest(version=version):
+                old = self.old_install(version)
+                before = snapshot(self.target)
+                self.assertIn("DIFFERENT_VERSION", self.command("verify", 2).stdout)
+                self.assertIn("unrecognized", self.command("upgrade", 1).stderr.lower())
+                self.assertEqual(before, snapshot(self.target))
+                old["files"].pop("csp-api-contracts")
+                marker = self.target / RECEIPT
+                original = marker.read_bytes()
+                marker.write_text(json.dumps(old), encoding="utf8")
+                self.command("verify", 1)
+                self.command("uninstall", 1)
+                marker.write_bytes(original)
+                self.assertEqual(before, snapshot(self.target))
+                self.command("uninstall")
+                self.assertFalse(snapshot(self.target))
+
+    def test_upgrade_only_refreshes_the_installed_set_and_backs_up_before_changes(self):
+        from scripts import manage_skills as manager
+        old = self.old_install()
+        before = snapshot(self.target)
+        fingerprint = hashlib.sha256(json.dumps(old["files"], sort_keys=True).encode()).hexdigest()
+        with patch.dict(manager.RELEASE_HASHES, {old["version"]: fingerprint}):
+            manager.run("upgrade", self.target)
+        backup, = self.target.parent.glob("csp-backup-*.zip")
+        with zipfile.ZipFile(backup) as archive:
+            saved = {Path(n): hashlib.sha256(archive.read(n)).hexdigest() for n in archive.namelist()}
+            self.assertEqual(before, saved)
+        self.assertIn("VERIFIED", self.command("verify").stdout)
+        actual = json.loads((self.target / RECEIPT).read_bytes())
+        self.assertEqual(set(actual["files"]), set(old["files"]))
+        for name in actual["files"]:
+            self.assertEqual(snapshot(self.target / name), snapshot(SKILLS / name))
+        self.assertFalse((self.target / "csp-repair-contract").exists())
+        self.assertFalse((self.target / "csp-benign-request-triage").exists())
+        self.command("upgrade")
+        self.assertEqual(list(self.target.parent.glob("csp-backup-*.zip")), [backup])
+        self.command("uninstall")
+        self.assertFalse(snapshot(self.target))
+
+    def test_upgrade_refuses_local_edits_and_rolls_back_a_failed_receipt_write(self):
+        from scripts import manage_skills as manager
+        old = self.old_install()
+        fingerprint = hashlib.sha256(json.dumps(old["files"], sort_keys=True).encode()).hexdigest()
+        marker = self.target / RECEIPT
+        edited = self.target / "csp-skill-adoption/SKILL.md"
+        original = edited.read_bytes()
+        edited.write_bytes(b"local version")
+        before = snapshot(self.target)
+        with patch.dict(manager.RELEASE_HASHES, {old["version"]: fingerprint}):
+            with self.assertRaises(ValueError):
+                manager.run("upgrade", self.target)
+            self.assertEqual(before, snapshot(self.target))
+            edited.write_bytes(original)
+            before = snapshot(self.target)
+            replace = Path.replace
+
+            def fail_receipt(source, destination):
+                if destination == marker:
+                    raise PermissionError("fixture: receipt in use")
+                return replace(source, destination)
+
+            with patch.object(Path, "replace", fail_receipt), self.assertRaises(PermissionError):
+                manager.run("upgrade", self.target)
+            self.assertEqual(before, snapshot(self.target))
+            self.assertFalse((self.target / "csp-learning-review/scripts").exists())
+            manager.run("upgrade", self.target)
+        self.command("verify")
 
     def test_verify_rejects_matching_local_edits_to_receipt_and_release_file(self):
         self.command("install")

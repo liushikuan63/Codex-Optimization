@@ -1,12 +1,16 @@
-"""Install and verify the share pack's skills without overwriting existing skills."""
+"""Install, verify or upgrade a managed set of share-pack skills."""
 
 import argparse
+from contextlib import ExitStack
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import stat
 import sys
+import tempfile
+import zipfile
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -16,6 +20,32 @@ LEGACY_NAMES = (
     "csp-windows-workflow",
 )
 RECEIPT = ".codex-optimization-install.json"
+# SHA-256 of json.dumps(receipt["files"], sort_keys=True) from each tagged skills tree.
+# Pin the bytes independently of the editable receipt before replacing any files.
+RELEASE_HASHES = {
+    "0.1.0": "ef48f3b3ad32e84ce2e6e6ebab958036bc2afa46ee6c67e588b7cf6e5a695b3f",
+    "0.2.0": "ef48f3b3ad32e84ce2e6e6ebab958036bc2afa46ee6c67e588b7cf6e5a695b3f",
+    "0.3.0": "68d2e2b7fc92220a5eca28d3bd19bbc99893b6432d33794e822ce3a95142eec1",
+    "0.3.1": "28f97abe8b3bb99b19854c25f1729047089e9470e4e5cf114946d5e247b66685",
+    "0.3.2": "28f97abe8b3bb99b19854c25f1729047089e9470e4e5cf114946d5e247b66685",
+    "0.3.3": "5763e9c4118156c46240b8fe16860106f7c86fa10d7fc87638e583f489b9a727",
+    "0.3.4": "e606e6a2b00ca1f5c6d1de145390d7f56971cea9097d9b2831008cd91b9345b2",
+    "0.3.5": "c04dea8d1815592fc17376b6183b8356134c755682ac564ca103318ef9634f1a",
+    "0.3.6": "156ade872550f6b99f6eb86b5bb71259f7579ac7fb38344e9a8598b9a2b38daf",
+    # Pre-release b8cf0b1 also used 0.3.7.
+    "0.3.7": "a9674334f834c48a358b18728b00ec74f5fa3bf2907bf2d27d91c43565311079",
+}
+
+
+def historical_names(version, names):
+    if version in ("0.1.0", "0.2.0"):
+        return set(LEGACY_NAMES)
+    if version in ("0.3.0", "0.3.1", "0.3.2", "0.3.3", "0.3.4"):
+        names = set(names) - {"csp-repair-contract", "csp-benign-request-triage"}
+        if version != "0.3.4":
+            names.discard("csp-visual-parity")
+        return names
+    raise ValueError("Unknown historical skill set")
 
 
 def skill_names():
@@ -88,7 +118,7 @@ def delete_exact(root, hashes):
             path.rmdir()
 
 
-def read_receipt(marker, names):
+def read_receipt(raw, names):
     def unique_fields(pairs):
         fields = dict(pairs)
         if len(fields) != len(pairs):
@@ -96,7 +126,7 @@ def read_receipt(marker, names):
         return fields
 
     try:
-        entry = json.loads(marker.read_text("utf8"), object_pairs_hook=unique_fields)
+        entry = json.loads(raw.decode("utf8"), object_pairs_hook=unique_fields)
     except (json.JSONDecodeError, UnicodeDecodeError):
         raise ValueError("Invalid install receipt JSON") from None
     if not isinstance(entry, dict):
@@ -104,11 +134,20 @@ def read_receipt(marker, names):
     version, schema, files = entry.get("version"), entry.get("schema"), entry.get("files")
     if not isinstance(version, str) or not re.fullmatch(r"v?[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError("Invalid receipt version")
-    if type(schema) is int and schema == 1 and version.removeprefix("v") in ("0.1.0", "0.2.0"):
+    if type(schema) is not int or not isinstance(files, dict):
+        raise ValueError("Invalid install receipt")
+    source = version.removeprefix("v")
+    if schema == 3:
+        # An upgrade retains the original skill selection, independently of the new bytes.
+        names = historical_names(entry.get("selection"), names)
+    elif schema == 1 and source in ("0.1.0", "0.2.0"):
         names = LEGACY_NAMES
-    elif type(schema) is not int or schema != 2:
+    elif schema == 2:
+        if set(files) != set(names) and source.startswith("0.3."):
+            names = historical_names(source, names)
+    else:
         raise ValueError("Unknown receipt; use the installer supplied with that release")
-    if not isinstance(files, dict) or set(files) != set(names):
+    if set(files) != set(names):
         raise ValueError("Unexpected receipt membership; use the installer supplied with that release")
     for hashes in files.values():
         if not isinstance(hashes, dict) or "SKILL.md" not in hashes:
@@ -119,7 +158,7 @@ def read_receipt(marker, names):
                 raise ValueError("Invalid receipt file path")
             if not isinstance(want, str) or not re.fullmatch(r"[0-9a-f]{64}", want):
                 raise ValueError("Invalid receipt file digest")
-    return version, files
+    return entry
 
 
 def entry_stat(path):
@@ -184,7 +223,11 @@ def verify(root, scope):
     if info is None:
         installed, recorded = None, {}
     else:
-        installed, recorded = read_receipt(marker, names)
+        receipt = read_receipt(marker.read_bytes(), names)
+        installed, recorded = receipt["version"], receipt["files"]
+        if receipt["schema"] == 3:
+            names = tuple(recorded)
+            print(f"Skills: {len(names)} (selection from {receipt['selection']})")
     print(f"Receipt version: {installed or 'none'}")
 
     conflicts = []
@@ -195,8 +238,8 @@ def verify(root, scope):
         elif entry_stat(root / name) is not None:
             conflicts.append(("UNMANAGED", name))
     if installed == version:
-        bundled = current(REPO / "skills", names)
-        for name in names:
+        bundled = current(REPO / "skills", recorded)
+        for name in recorded:
             for rel in bundled[name].keys() | recorded[name].keys():
                 if bundled[name].get(rel) != recorded[name].get(rel):
                     conflicts.append(("RECEIPT_MISMATCH", f"{name}/{rel}"))
@@ -219,39 +262,140 @@ def verify(root, scope):
     return code
 
 
+def backup_install(root, before):
+    # Keep the old files outside discovery, including the exact receipt bytes.
+    with tempfile.NamedTemporaryFile(dir=root.parent, prefix="csp-backup-", suffix=".zip",
+                                     delete=False) as stream:
+        backup = Path(stream.name)
+        with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for path, body in before.items():
+                archive.writestr(path.relative_to(root).as_posix(), body)
+        stream.flush()
+        os.fsync(stream.fileno())
+    with zipfile.ZipFile(backup) as archive:
+        for path, body in before.items():
+            if archive.read(path.relative_to(root).as_posix()) != body:
+                raise ValueError(f"Backup did not match: {path}")
+    print(f"Backup: {backup}", flush=True)
+
+
+def check_previous(path, previous):
+    info = entry_stat(path)
+    if previous is None:
+        if info is None:
+            return
+    elif (info and stat.S_ISREG(info.st_mode) and not is_redirect(info)
+          and info.st_nlink == 1 and path.read_bytes() == previous):
+        return
+    raise ValueError(f"File changed; preserve it: {path}")
+
+
+def replace_checked(path, previous, data):
+    if data is None:  # Only remove a newly created file when its bytes still match.
+        check_previous(path, previous)
+        path.unlink()
+        return
+    stream = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
+    temp = Path(stream.name)
+    try:
+        with stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        check_previous(path, previous)
+        if previous is None:
+            os.link(temp, path)  # Atomic create, never displace a new local file.
+        else:
+            temp.chmod(stat.S_IMODE(path.stat().st_mode))
+            temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def upgrade(root, raw, entry, names):
+    marker = root / RECEIPT
+    recorded = entry["files"]
+    source = entry["version"].removeprefix("v")
+    version = (REPO / "VERSION").read_text("utf8").strip()
+    old = {name: scan(root / name) for name in recorded}
+    if manifest(old) != recorded:
+        raise ValueError("Installed files changed; preserve local edits before upgrading")
+    payload = {name: scan(REPO / "skills" / name) for name in recorded}
+    wanted = manifest(payload)
+    if source == version and recorded == wanted:
+        return f"Already current: {len(recorded)} skills"
+    if digest(json.dumps(recorded, sort_keys=True).encode()) != RELEASE_HASHES.get(source):
+        raise ValueError("Unrecognized release files; review this installation manually")
+    if any(old[name].keys() - files.keys() for name, files in payload.items()):
+        raise ValueError("Upgrade would remove files; use the original installer")
+    updated = {"schema": 2, "version": version, "files": wanted}
+    if set(recorded) != set(names):
+        updated.update(schema=3, selection=entry.get("selection", source))
+    before = {root / name / rel: data for name, files in old.items() for rel, data in files.items()}
+    before[marker] = raw
+    backup_install(root, before)
+    with ExitStack() as rollback:
+        for name, files in payload.items():
+            for rel, body in files.items():
+                path = root / name / rel
+                previous = before.get(path)
+                if previous == body:
+                    continue
+                for directory in reversed(path.relative_to(root).parents):
+                    folder = root / directory
+                    safe_directory(folder)
+                    if not folder.exists():
+                        folder.mkdir()
+                        rollback.callback(folder.rmdir)
+                replace_checked(path, previous, body)
+                rollback.callback(replace_checked, path, body, previous)
+        if current(root, recorded) != wanted:
+            raise ValueError("Installed skills changed during upgrade")
+        new_receipt = (json.dumps(updated, indent=2) + "\n").encode("utf8")
+        replace_checked(marker, raw, new_receipt)
+        rollback.pop_all()
+    return f"Upgraded {len(recorded)} managed skills to {version} in {root}"
+
+
+def manage_existing(action, root, marker):
+    if not marker.is_file():
+        raise ValueError(f"No install receipt: {marker}")
+    raw = marker.read_bytes()
+    names = skill_names()
+    entry = read_receipt(raw, names)
+    if action == "upgrade":
+        return upgrade(root, raw, entry, names)
+    found = current(root, entry["files"])
+    # The on-disk inventory supplies relative paths; receipt text never supplies paths to delete.
+    if entry["files"] != found:
+        raise ValueError("Installed files changed or receipt is invalid. No files removed.")
+    for name, hashes in found.items():
+        delete_exact(root / name, hashes)
+    if marker.read_bytes() != raw:
+        raise ValueError("Receipt changed during uninstall")
+    marker.unlink()
+    return f"Uninstalled {len(found)} managed skills"
+
+
 def run(action, root):
     safe_directory(root.parent)
     safe_directory(root)
     marker = root / RECEIPT
     if marker.is_symlink() or is_junction(marker) or (marker.exists() and not marker.is_file()):
         raise ValueError(f"Invalid receipt path: {marker}")
-    if action == "uninstall":
-        if not marker.is_file():
+    if action in ("uninstall", "upgrade"):
+        if not root.is_dir():
             raise ValueError(f"No install receipt: {marker}")
-        before = marker.read_bytes()
-        entry = json.loads(before)
-        if not isinstance(entry, dict) or not isinstance(entry.get("files"), dict):
-            raise ValueError("Invalid receipt")
-        names = skill_names()
-        if entry.get("schema") == 1 and entry.get("version") in ("0.1.0", "0.2.0", "v0.1.0", "v0.2.0"):
-            names = LEGACY_NAMES
-        elif entry.get("schema") != 2:
-            raise ValueError("Unknown receipt; use the installer supplied with that release")
-        if set(entry["files"]) != set(names):
-            raise ValueError("Unexpected receipt membership; no files removed")
-        found = current(root, names)
-        # The on-disk inventory supplies relative paths; receipt text never supplies paths to delete.
-        if entry["files"] != found:
-            raise ValueError("Installed files changed or receipt is invalid. No files removed.")
-        for name in names:
-            delete_exact(root / name, found[name])
-        if marker.read_bytes() != before:
-            raise ValueError("Receipt changed during uninstall")
-        marker.unlink()
-        return f"Uninstalled {len(names)} managed skills"
+        lock = root / (RECEIPT + ".lock")
+        with lock.open("x"):
+            pass
+        try:
+            return manage_existing(action, root, marker)
+        finally:
+            lock.unlink()
 
     if present(marker):
-        raise ValueError(f"Existing install receipt: {marker}. Uninstall before reinstalling.")
+        raise ValueError(f"Existing install receipt: {marker}. Check with verify before using upgrade.")
     names = skill_names()
     conflicts = [str(root / name) for name in names if present(root / name)]
     if conflicts:
@@ -292,7 +436,7 @@ def run(action, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("plan", "install", "verify", "uninstall"))
+    parser.add_argument("action", choices=("plan", "install", "verify", "upgrade", "uninstall"))
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--project", type=Path, default=Path.cwd(), help="project directory (default: cwd)")
     scope.add_argument("--user", action="store_true", help="use ~/.agents/skills")

@@ -55,10 +55,22 @@ In a real host, record skill discovery, skill adoption, hook trust, event dispat
 
 ## Update or remove
 
+Use the new pack to update **the skills already installed**. Use the original `--project "<project-folder>"` or the account scope `--user`. Check each if both are installed. [Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) lists same-named skills separately. Find `csp-learning-review` and check the path and description for each copy.
+
+~~~text
+python scripts/manage_skills.py verify --user
+python scripts/manage_skills.py upgrade --user
+python scripts/manage_skills.py verify --user
+~~~
+
+`upgrade` recognizes releases 0.1.0 through 0.3.6 and the earlier 0.3.7 candidate b8cf0b1. It checks the receipt, known release hashes and installed files, then creates and reads back a full backup of those files and the receipt at `.agents/csp-backup-*.zip` before updating changed files. Local edits or unknown builds stop the upgrade. An installation with 33 skills from 0.3.4 keeps 33 skills. Verification prints the original selection. Repeating an up-to-date upgrade skips the backup and file changes.
+
+To roll back, use the new pack to `verify` that the files are still intact, uninstall the managed set, extract the backup into the same `.agents/skills` directory and verify with the old pack. After an interruption such as a power loss, compare the files with the backup before restoring affected files.
+
 From the pack directory, run:
 
 ```text
 python scripts/manage_skills.py uninstall --project "<project-folder>"
 ```
 
-Use the same project path or `--user` as the original installation. To update, uninstall the old version first. After removal succeeds, run `plan`, `install` and `verify` from the new pack. Removal stops if a managed file was edited. Back up your edits outside the skill directory before choosing whether to keep the customized copy or restore the original and upgrade. For interrupted installations, see [troubleshooting](development.en.md#troubleshooting).
+Use the same project path or `--user` as the original installation. To switch to the full set of 35 skills, uninstall the old version first. After removal succeeds, run `plan`, `install` and `verify` from the new pack. Removal stops if a managed file was edited. Back up your edits outside the skill directory before choosing whether to keep the customized copy or restore the original and upgrade. For interrupted installations, see [troubleshooting](development.en.md#troubleshooting).
