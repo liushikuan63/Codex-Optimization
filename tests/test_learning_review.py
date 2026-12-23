@@ -463,3 +463,241 @@ class HarnessEvolveTests(unittest.TestCase):
         for bad in (b'\xff', b'{"PRIVATE_CANARY_TOKEN":', b'{"version":1,"PRIVATE_CANARY_TOKEN":1}'):
             self.assertNotIn(b'PRIVATE_CANARY_TOKEN', evolve('--check-leakage', bad, code=2))
         evolve('--unknown-flag', b'{}', code=2)
+
+    def test_adversarial_library_index_same_task_poisoning_never_overwrites_or_echoes(self):
+        secret = 'sk-' + ('Q' * 24)
+        payload = {
+            'version': 1,
+            'domain': 'tables',
+            'currentTask': 't2',
+            'precedingTasks': ['t1'],
+            'entries': [
+                {
+                    'task': 't1', 'id': 'op1', 'adoptedLabel': 'c1', 'component': 'skill',
+                    'cue': 'wrap', 'lesson': f'leaked key {secret}', 'evidence': 'c1', 'confidence': 'high',
+                },
+                {
+                    'task': 't1', 'id': 'op2', 'adoptedLabel': 'c2', 'component': 'skill',
+                    'cue': 'align', 'lesson': 'clean follow-up entry on same task', 'evidence': 'c2', 'confidence': 'high',
+                },
+            ],
+        }
+        result = subprocess.run(
+            ['node', str(EVOLVE), '--library-index'],
+            input=json.dumps(payload).encode('utf8'),
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, b'')
+        self.assertIn(b'library-leakage-detected', result.stderr)
+        self.assertNotIn(secret.encode('utf8'), result.stdout)
+        self.assertNotIn(secret.encode('utf8'), result.stderr)
+
+    def test_adversarial_reflect_redacts_edit_secrets_and_enforces_cross_row_confounding(self):
+        secret = 'sk-' + ('R' * 24)
+        base_edits = [{
+            'component': 'skill', 'candidates': ['c1'],
+            'change': f'set token {secret}', 'observed': f'saw {secret}',
+            'verdict': 'helped',
+        }]
+        exp = {
+            'component': 'skill', 'cue': 'wrap', 'lesson': 'add check',
+            'evidence': 'c1 passed', 'confidence': 'high',
+        }
+        for with_exp in (False, True):
+            with self.subTest(with_experience=with_exp):
+                payload = {
+                    'version': 1, 'scope': 'pack', 'cue': 'table', 'suite': 's1', 'task': 't1',
+                    'adoptedLabel': 'c1', 'edits': base_edits,
+                }
+                if with_exp:
+                    payload['experience'] = exp
+                raw = subprocess.run(
+                    ['node', str(EVOLVE), '--reflect'],
+                    input=json.dumps(payload).encode('utf8'),
+                    capture_output=True,
+                    timeout=15,
+                )
+                self.assertEqual(raw.returncode, 0, raw.stderr)
+                self.assertNotIn(secret.encode('utf8'), raw.stdout)
+                self.assertNotIn(secret.encode('utf8'), raw.stderr)
+                report = json.loads(raw.stdout)
+                self.assertEqual(report['status'], 'NO_ENTRY')
+                self.assertEqual(report['reason'], 'leakage-tripwire-blocked')
+                self.assertEqual(report['edits'][0]['change'], '[REDACTED]')
+                self.assertEqual(report['edits'][0]['observed'], '[REDACTED]')
+
+        cross_row = evolve('--reflect', {
+            'version': 1, 'scope': 'pack', 'cue': 'table', 'suite': 's1', 'task': 't1',
+            'adoptedLabel': 'agg1',
+            'edits': [
+                {
+                    'component': 'skill', 'candidates': ['agg1'],
+                    'change': 'added checklist in skill', 'observed': 'passed', 'verdict': 'helped',
+                },
+                {
+                    'component': 'always-on-rules', 'candidates': ['agg1'],
+                    'change': 'edited AGENTS.md too', 'observed': 'passed', 'verdict': 'helped',
+                },
+            ],
+            'experience': exp,
+        })
+        self.assertEqual(cross_row['status'], 'NO_ENTRY')
+        self.assertEqual(cross_row['reason'], 'only-confounded-or-no-effect')
+        self.assertEqual([e['verdict'] for e in cross_row['edits']], ['confounded', 'confounded'])
+        self.assertEqual(
+            [e['downgradedReason'] for e in cross_row['edits']],
+            ['multi-component-unisolated', 'multi-component-unisolated'],
+        )
+
+    def test_adversarial_surface_paths_non_redos_glob_and_leak_glob_bypasses(self):
+        surface = sample_surface()
+        self.assertIn(b'duplicate-path', evolve('--audit-surface', {
+            'version': 1,
+            'surface': surface,
+            'tree': {'AGENTS.md': 'Use csp-learning-review.', './AGENTS.md': 'Shadowed copy.'},
+        }, code=2))
+
+        win_drive = evolve('--audit-surface', {
+            'version': 1,
+            'surface': surface,
+            'tree': {**sample_tree(), './C:/Windows/win.ini': 'escape attempt'},
+        })
+        self.assertFalse(win_drive['ok'])
+        self.assertIn('./C:/Windows/win.ini', win_drive['offSurface'])
+        self.assertEqual(win_drive['census']['scripts'], 1)
+
+        redos_glob = ('**/' * 20) + 'secret.txt'
+        redos_path = ('a/' * 30) + 'other.txt'
+        fast = evolve('--check-leakage', {
+            'version': 1,
+            'leakGlobs': [redos_glob],
+            'files': {redos_path: 'benign content'},
+        })
+        self.assertTrue(fast['ok'])
+        self.assertEqual(fast['findingCount'], 0)
+
+        bypass_files = {
+            'grader_output//report.txt': 'clean text',
+            'grader_output/./report.txt': 'clean text',
+            'GRADER_OUTPUT/Report.TXT': 'clean text',
+            '../grader_output/report.txt': 'clean text',
+        }
+        bypasses = evolve('--check-leakage', {
+            'version': 1,
+            'leakGlobs': ['grader_output/**'],
+            'files': bypass_files,
+        })
+        self.assertFalse(bypasses['ok'])
+        self.assertEqual(bypasses['findingCount'], 4)
+        self.assertTrue(all(f['category'] == 'leak-path' for f in bypasses['findings']))
+        by_file = {f['file']: f['rule'] for f in bypasses['findings']}
+        self.assertEqual(by_file['../grader_output/report.txt'], 'path-traversal')
+
+    def test_adversarial_recursion_missing_ledger_kept_base_ungraded_and_unknown_drift(self):
+        base = {'evidence': 'b0', 'checks': {'a': 'fail', 'ctrl': 'pass'}}
+        missing_ledger = evolve('--recursion', {
+            'version': 1, 'mode': 'agg', 'k': 1, 'scope': 'pack', 'cue': 'c', 'task': 't1', 'suite': 's1',
+            'strictBudget': True,
+            'baseline': base,
+            'candidates': [{'id': 'g1', 'kind': 'general', 'evidence': 'e1', 'checks': {'a': 'pass', 'ctrl': 'pass'}}],
+        })
+        self.assertFalse(missing_ledger['ok'])
+        self.assertEqual(missing_ledger['decision'], 'partial-execution-failed')
+        self.assertEqual(missing_ledger['ledger']['reason'], 'missing-ledger')
+
+        kept_base_seq = evolve('--recursion', {
+            'version': 1, 'mode': 'seq', 'k': 1, 'scope': 'pack', 'cue': 'c', 'task': 't1', 'suite': 's1',
+            'baseline': base,
+            'rounds': [{
+                'round': 1,
+                'candidates': [{'id': 'g1', 'kind': 'general', 'evidence': 'e1', 'checks': {'a': 'pass', 'ctrl': 'pass'}}],
+                'checkpoint': {'id': 'cp1', 'evidence': 'cp1e', 'checks': {'a': 'pass', 'ctrl': 'pass'}, 'keptBase': True},
+            }],
+        })
+        self.assertTrue(kept_base_seq['ok'])
+        self.assertEqual(kept_base_seq['bestCheckpoint'], 'base')
+        self.assertEqual(kept_base_seq['decision'], 'keep-base')
+
+        ungraded_seq = evolve('--recursion', {
+            'version': 1, 'mode': 'seq', 'k': 1, 'scope': 'pack', 'cue': 'c', 'task': 't1', 'suite': 's1',
+            'baseline': {'evidence': 'b0', 'checks': {'a': 'fail', 'ctrl': 'fail'}},
+            'rounds': [{
+                'round': 1,
+                'candidates': [{'id': 'g1', 'kind': 'general', 'evidence': 'e1', 'checks': {'a': 'pass', 'ctrl': 'fail'}}],
+                'checkpoint': {'id': 'cp1', 'evidence': 'cp1e', 'checks': {'a': 'pass', 'ctrl': 'fail'}},
+            }],
+        })
+        self.assertEqual(ungraded_seq['bestCheckpoint'], 'base')
+        self.assertEqual(ungraded_seq['decision'], 'keep-base')
+
+        unknown_drift = evolve('--recursion', {
+            'version': 1, 'mode': 'seq', 'k': 2, 'scope': 'pack', 'cue': 'c', 'task': 't1', 'suite': 's1',
+            'baseline': base,
+            'rounds': [
+                {
+                    'round': 1,
+                    'candidates': [{'id': 'g1', 'kind': 'general', 'evidence': 'e1', 'checks': {'a': 'pass', 'ctrl': 'pass'}}],
+                    'checkpoint': {'id': 'cp1', 'evidence': 'cp1e', 'checks': {'a': 'pass', 'ctrl': 'pass'}},
+                },
+                {
+                    'round': 2,
+                    'candidates': [{'id': 'g2', 'kind': 'domain', 'evidence': 'e2', 'checks': {'a': 'unknown', 'ctrl': 'pass'}}],
+                    'checkpoint': {'id': 'cp2', 'evidence': 'cp2e', 'checks': {'a': 'unknown', 'ctrl': 'pass'}},
+                },
+            ],
+        })
+        self.assertTrue(unknown_drift['ok'])
+        self.assertTrue(unknown_drift['rounds'][1]['driftedFromBest'])
+        self.assertEqual(unknown_drift['decision'], 'restore-checkpoint')
+        self.assertEqual(unknown_drift['selected'], 'cp1')
+
+    def test_adversarial_blind_select_boolean_types_and_leaky_summary_or_why(self):
+        for bad_cand in (
+            {'label': 'a', 'ok': 'yes', 'delivered': True},
+            {'label': 'a', 'ok': True, 'delivered': 1},
+            {'label': 'a', 'ok': True, 'delivered': True, 'regressed': 'false'},
+        ):
+            with self.subTest(bad_cand=bad_cand):
+                self.assertIn(b'invalid-boolean', evolve('--blind-select', {
+                    'version': 1, 'task': 't1', 'k': 1, 'mode': 'parallel', 'candidates': [bad_cand],
+                }, code=2))
+
+        secret = 'sk-' + ('S' * 24)
+        raw = subprocess.run(
+            ['node', str(EVOLVE), '--blind-select'],
+            input=json.dumps({
+                'version': 1, 'task': 't1', 'k': 2, 'mode': 'parallel',
+                'candidates': [
+                    {'label': 'clean1', 'ok': True, 'delivered': True, 'summary': 'clean summary'},
+                    {'label': 'leaky1', 'ok': True, 'delivered': True, 'summary': f'contains {secret}'},
+                ],
+            }).encode('utf8'),
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertEqual(raw.returncode, 0, raw.stderr)
+        self.assertNotIn(secret.encode('utf8'), raw.stdout)
+        self.assertNotIn(secret.encode('utf8'), raw.stderr)
+        report = json.loads(raw.stdout)
+        self.assertEqual(report['dropped'], [{'label': 'leaky1', 'reason': 'leakage-blocked'}])
+        self.assertEqual(report['chosenLabel'], 'clean1')
+
+        why_raw = subprocess.run(
+            ['node', str(EVOLVE), '--blind-select'],
+            input=json.dumps({
+                'version': 1, 'task': 't1', 'k': 2, 'mode': 'parallel',
+                'candidates': [
+                    {'label': 'c1', 'ok': True, 'delivered': True},
+                    {'label': 'c2', 'ok': True, 'delivered': True},
+                ],
+                'choice': {'id': 'A', 'why': f'reason leaks {secret}'},
+            }).encode('utf8'),
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertEqual(why_raw.returncode, 2)
+        self.assertIn(b'choice-leakage-detected', why_raw.stderr)
+        self.assertNotIn(secret.encode('utf8'), why_raw.stdout)
+        self.assertNotIn(secret.encode('utf8'), why_raw.stderr)

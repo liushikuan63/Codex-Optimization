@@ -76,6 +76,7 @@ def replay_audit_surface():
     )
     if (
         not passed["ok"]
+        or passed["census"]["scripts"] != 1
         or passed["alwaysOnCharDelta"] >= 0
         or passed["leverRecommendation"] != "cost-disciplined"
         or passed["diversity"]["collapsed"]
