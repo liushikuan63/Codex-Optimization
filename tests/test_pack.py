@@ -146,7 +146,14 @@ class PackTest(unittest.TestCase):
             shutil.rmtree(self.target / name)
             del receipt["files"][name]
         skill = self.target / "csp-learning-review"
-        for rel in ("scripts/compare-probes.cjs", "scripts/replay-references.py", "references/compare-probes.md"):
+        for rel in (
+            "scripts/compare-probes.cjs",
+            "scripts/replay-references.py",
+            "scripts/harness-evolve.cjs",
+            "scripts/replay-harness-evolve.py",
+            "references/compare-probes.md",
+            "references/harness-evolve.md",
+        ):
             (skill / rel).unlink()
             del receipt["files"][skill.name][rel]
         (skill / "scripts").rmdir()
@@ -225,6 +232,122 @@ class PackTest(unittest.TestCase):
             self.assertFalse((self.target / "csp-learning-review/scripts").exists())
             manager.run("upgrade", self.target)
         self.command("verify")
+
+    def test_upgrade_from_037_schema3_selection_preserves_33_skills_and_local_skills(self):
+        from scripts import manage_skills as manager
+        self.assertIn(
+            "3f6cb8f6eec12bd4079eedf0ccaffcbde7bbf93870c32fbe6bd93e997e52f25b",
+            manager.known_release_hashes("0.3.7"),
+        )
+        self.assertIn(
+            "01f25fea19d14f87b0709911ad506de9caf99c2c279dd6197095b5f549ba3bd2",
+            manager.known_release_hashes("0.3.7"),
+        )
+
+        # Simulate a 0.3.7 (be796a3) schema-3 installation retaining the 33-skill 0.3.4 selection.
+        self.command("install")
+        marker = self.target / RECEIPT
+        receipt = json.loads(marker.read_bytes())
+        receipt["schema"] = 3
+        receipt["version"] = "0.3.7"
+        receipt["selection"] = "0.3.4"
+        for name in ("csp-repair-contract", "csp-benign-request-triage"):
+            shutil.rmtree(self.target / name)
+            del receipt["files"][name]
+        skill = self.target / "csp-learning-review"
+        for rel in (
+            "scripts/harness-evolve.cjs",
+            "scripts/replay-harness-evolve.py",
+            "references/harness-evolve.md",
+        ):
+            (skill / rel).unlink()
+            del receipt["files"][skill.name][rel]
+
+        # Prefer exact be796a3 SKILL.md bytes when running inside a git checkout so the
+        # unpatched production RELEASE_HASHES["0.3.7"] entry is exercised end-to-end via CLI.
+        real_be796a3 = None
+        if (BASE / ".git").exists():
+            git_res = subprocess.run(
+                ["git", "-C", str(BASE), "show", "be796a3:skills/csp-learning-review/SKILL.md"],
+                capture_output=True,
+            )
+            if git_res.returncode == 0:
+                real_be796a3 = git_res.stdout
+        old_skill_bytes = real_be796a3 if real_be796a3 is not None else b"old 0.3.7 learning workflow"
+        (skill / "SKILL.md").write_bytes(old_skill_bytes)
+        receipt["files"][skill.name]["SKILL.md"] = hashlib.sha256(old_skill_bytes).hexdigest()
+        marker.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf8")
+
+        # Keep an unrelated local skill to confirm upgrade never touches unmanaged directories.
+        local_skill = self.target / "my-local-skill" / "SKILL.md"
+        local_skill.parent.mkdir()
+        local_skill.write_text("---\nname: my-local-skill\n---\nLocal notes.\n", encoding="utf8")
+        local_before = local_skill.read_bytes()
+        managed_before = {
+            k: v for k, v in snapshot(self.target).items() if k.parts[0] != "my-local-skill"
+        }
+
+        pre_verify = self.command("verify", 2)
+        self.assertIn("Skills: 33 (selection from 0.3.4)", pre_verify.stdout)
+        self.assertIn("Receipt version: 0.3.7", pre_verify.stdout)
+        self.assertIn("Status: DIFFERENT_VERSION", pre_verify.stdout)
+
+        if real_be796a3 is not None:
+            digest = hashlib.sha256(json.dumps(receipt["files"], sort_keys=True).encode()).hexdigest()
+            self.assertEqual(digest, "3f6cb8f6eec12bd4079eedf0ccaffcbde7bbf93870c32fbe6bd93e997e52f25b")
+            up = self.command("upgrade")
+            self.assertIn("Upgraded 33 managed skills to 0.3.8", up.stdout)
+        else:
+            fingerprint = hashlib.sha256(json.dumps(receipt["files"], sort_keys=True).encode()).hexdigest()
+            with patch.dict(manager.RELEASE_HASHES, {"0.3.7": fingerprint}):
+                manager.run("upgrade", self.target)
+
+        backup, = self.target.parent.glob("csp-backup-*.zip")
+        with zipfile.ZipFile(backup) as archive:
+            saved = {Path(n): hashlib.sha256(archive.read(n)).hexdigest() for n in archive.namelist()}
+            self.assertEqual(managed_before, saved)
+
+        post_verify = self.command("verify")
+        self.assertIn("Skills: 33 (selection from 0.3.4)", post_verify.stdout)
+        self.assertIn("Receipt version: 0.3.8", post_verify.stdout)
+        self.assertIn("Status: VERIFIED", post_verify.stdout)
+
+        actual = json.loads(marker.read_bytes())
+        self.assertEqual(actual["schema"], 3)
+        self.assertEqual(actual["version"], "0.3.8")
+        self.assertEqual(actual["selection"], "0.3.4")
+        self.assertEqual(len(actual["files"]), 33)
+        self.assertFalse((self.target / "csp-repair-contract").exists())
+        self.assertFalse((self.target / "csp-benign-request-triage").exists())
+        self.assertEqual(local_skill.read_bytes(), local_before)
+        self.assertEqual(snapshot(self.target / "csp-learning-review"), snapshot(SKILLS / "csp-learning-review"))
+        self.assertTrue((self.target / "csp-learning-review/scripts/harness-evolve.cjs").is_file())
+        self.assertTrue((self.target / "csp-learning-review/scripts/replay-harness-evolve.py").is_file())
+        self.assertTrue((self.target / "csp-learning-review/references/harness-evolve.md").is_file())
+
+        repeat = self.command("upgrade")
+        self.assertIn("Already current: 33 skills", repeat.stdout)
+        self.assertEqual(list(self.target.parent.glob("csp-backup-*.zip")), [backup])
+
+        if real_be796a3 is not None:
+            # Also verify a full 35-skill schema-2 0.3.7 (be796a3) install upgrades cleanly.
+            self.command("uninstall")
+            self.command("install")
+            full_receipt = json.loads(marker.read_bytes())
+            full_receipt["version"] = "0.3.7"
+            for rel in (
+                "scripts/harness-evolve.cjs",
+                "scripts/replay-harness-evolve.py",
+                "references/harness-evolve.md",
+            ):
+                (skill / rel).unlink()
+                del full_receipt["files"][skill.name][rel]
+            (skill / "SKILL.md").write_bytes(real_be796a3)
+            full_receipt["files"][skill.name]["SKILL.md"] = hashlib.sha256(real_be796a3).hexdigest()
+            marker.write_text(json.dumps(full_receipt, indent=2) + "\n", encoding="utf8")
+            full_up = self.command("upgrade")
+            self.assertIn("Upgraded 35 managed skills to 0.3.8", full_up.stdout)
+            self.assertIn("Status: VERIFIED", self.command("verify").stdout)
 
     def test_verify_rejects_matching_local_edits_to_receipt_and_release_file(self):
         self.command("install")

@@ -32,9 +32,23 @@ RELEASE_HASHES = {
     "0.3.4": "e606e6a2b00ca1f5c6d1de145390d7f56971cea9097d9b2831008cd91b9345b2",
     "0.3.5": "c04dea8d1815592fc17376b6183b8356134c755682ac564ca103318ef9634f1a",
     "0.3.6": "156ade872550f6b99f6eb86b5bb71259f7579ac7fb38344e9a8598b9a2b38daf",
-    # Pre-release b8cf0b1 also used 0.3.7.
-    "0.3.7": "a9674334f834c48a358b18728b00ec74f5fa3bf2907bf2d27d91c43565311079",
+    # 0.3.7 covers pre-release b8cf0b1 (35 skills) and candidate be796a3 (full 35 skills
+    # plus schema-3 upgraded subsets retaining 0.1.0/0.2.0, 0.3.0..0.3.3, or 0.3.4 selections).
+    "0.3.7": (
+        "a9674334f834c48a358b18728b00ec74f5fa3bf2907bf2d27d91c43565311079",  # b8cf0b1 (35)
+        "01f25fea19d14f87b0709911ad506de9caf99c2c279dd6197095b5f549ba3bd2",  # be796a3 (35)
+        "3f6cb8f6eec12bd4079eedf0ccaffcbde7bbf93870c32fbe6bd93e997e52f25b",  # be796a3 selection=0.3.4 (33)
+        "12e9c8b898e90fba1ea8e24df95004b044d60c0e87c4a54ff796bbd8b05dd65c",  # be796a3 selection=0.3.0..0.3.3 (32)
+        "ff573b7e1399c1d31d4b015998a4bcdd2ce8c9f481e127dc72d241cd1bf7aeb2",  # be796a3 selection=0.1.0..0.2.0 (7)
+    ),
 }
+
+
+def known_release_hashes(version):
+    expected = RELEASE_HASHES.get(version)
+    if expected is None:
+        return ()
+    return (expected,) if isinstance(expected, str) else tuple(expected)
 
 
 def historical_names(version, names):
@@ -324,7 +338,7 @@ def upgrade(root, raw, entry, names):
     wanted = manifest(payload)
     if source == version and recorded == wanted:
         return f"Already current: {len(recorded)} skills"
-    if digest(json.dumps(recorded, sort_keys=True).encode()) != RELEASE_HASHES.get(source):
+    if digest(json.dumps(recorded, sort_keys=True).encode()) not in known_release_hashes(source):
         raise ValueError("Unrecognized release files; review this installation manually")
     if any(old[name].keys() - files.keys() for name, files in payload.items()):
         raise ValueError("Upgrade would remove files; use the original installer")

@@ -13,6 +13,7 @@
 
 | 版本 | 主要变化 | 下载 |
 | --- | --- | --- |
+| 0.3.8 候选 | 为 `csp-learning-review` 增加 [Harness² 递归自进化与防污染门禁](skills/csp-learning-review/references/harness-evolve.md)（6 项离线只读模式与完整回放）；`upgrade` 支持从 `0.3.7`（含 schema-3 保留子集）零卸载升级 | 本地候选包 |
 | 0.3.7 候选 | 新增[自进化候选对照与组合复测](skills/csp-learning-review/references/compare-probes.md)，补充 Canvas/WebGL 多视角与近景验收、Three.js 世界坐标三角面导出器和网格间隙检查器，加入阈值与极端尺度正反例 | 本地候选包 |
 | 0.3.6 候选 | 适配 Qoder v0.4.4 的 8 类分诊与 schema-v3 表格覆盖契约，补强来源/归档恢复审查，并提供只读 ASAR 字节搜索 helper。Qoder 源提交 `f7c15213249753077a5277c25f992855f1596727` 与逐文件哈希已固定，本地核心 ZIP SHA-256 `323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09`，公开 ZIP 读回仍待验证 | 候选验证中 |
 | 0.3.5 | 记忆摄入、召回与存储处置边界；Codex hooks 写入与导入拒绝、读取扫描；按需误拒分诊与修复分诊；受影响数据表格的 fail-closed 量测约定 | [发布包](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.5/Codex-Optimization-v0.3.5.zip) · [版本说明](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.5) |
@@ -47,7 +48,7 @@ python scripts/manage_skills.py verify --project "<项目目录>"
 
 ## 环境与使用范围
 
-安装器和 hooks 适配器需要 Python 3.12 或更高版本；只有截图裁切工具依赖 Pillow。运行自进化比较器、3D 网格导出和间隙检查脚本需要 Node.js 18 或更高版本，技能安装本身不依赖 Node.js。面向所有项目的安装、旧版升级、修改冲突和卸载见[安装说明](docs/install.md)，其中也说明如何在真实 Codex CLI 中启用 hooks。哪些做法取自 Qoder，哪些只适用于原工具，见[来源与适用范围](docs/provenance.md)。
+安装器和 hooks 适配器需要 Python 3.12 或更高版本；只有截图裁切工具依赖 Pillow。运行自进化比较器、Harness² 自进化分析器、3D 网格导出和间隙检查脚本需要 Node.js 18 或更高版本，技能安装本身不依赖 Node.js。面向所有项目的安装、旧版升级、修改冲突和卸载见[安装说明](docs/install.md)，其中也说明如何在真实 Codex CLI 中启用 hooks。哪些做法取自 Qoder，哪些只适用于原工具，见[来源与适用范围](docs/provenance.md)。
 
 [开发与验证](docs/development.md) · [版本记录](CHANGELOG.md) · [MIT 许可证](LICENSE)。本项目独立维护，并非 OpenAI 官方发行版。
 

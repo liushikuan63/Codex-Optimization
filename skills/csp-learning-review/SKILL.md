@@ -21,6 +21,8 @@ description: 审查记忆污染、来源与召回，复盘重复纠正，对照�
 
 发生重复纠正、已验证的可复用修复或明确的自进化请求时，先用 [同题对照与复测](references/compare-probes.md) 查同范围反例，再从同一基线分别试验通用做法与场景修复。优先改已有技能、脚本或检查。测量用户要求的结果，至少保留一项原本通过的控制。多个候选分别解决不同问题时，合并后须重新执行。
 
+多轮递归自进化或调整常驻规则前，按 [Harness² 递归自进化与防污染门禁](references/harness-evolve.md) 运行纯只读分析器 `scripts/harness-evolve.cjs`（完整六项回放见 `scripts/replay-harness-evolve.py`）：① 按 8 类组件成本层级优先改按需层（`skill`/`script`/`subagent`/`hook-plugin`），控制常驻预算并检查触发、脚本引用、hooks 语法与候选多样性；② 用无答案防泄露绊线拦截评测判定词、凭据与提示注入；③ 用并行（`agg`）/串行（`seq`）递归及预算台账分离执行失败与检查点漂移；④ 对合格候选做确定性匿名盲选，无效选择走不可评分中性回退；⑤ 逐组件归因反思，将未隔离的多组件改动降为 `confounded` 并以 `NO_ENTRY` 拦截；⑥ 按域内前缀因果索引排除当前/未来任务，优先挂起反例与撤回。分析器只做离线核对，不自动写入任何规则或记忆。
+
 逐项核对成功、未选中和回归的原因。对照不足、同一任务重试或普通成功都不单独形成新规则。下次只取适用的线索，先复核原证据。出现反例或撤回时停止沿用，定位受影响条目，按下述授权与回退流程处理。
 
 ## 记忆摄入、召回与处置
@@ -70,6 +72,8 @@ This is a review workflow, not a database cleaner, input filter or host approval
 ## Compare workflow changes
 
 For repeated corrections, a verified reusable fix or an explicit improvement request, [look up prior counterexamples and run paired trials](references/compare-probes.md). Test a general edit and a domain fix separately against the same baseline. Prefer amending an existing skill, script or check. Measure the requested outcome and retain at least one previously passing control. Rerun combined edits before review.
+
+Before multi-round recursive self-evolution or editing always-on rules, apply the [Harness² recursive self-evolution gates](references/harness-evolve.md) with the read-only analyzer `scripts/harness-evolve.cjs` (and six-mode offline replay `scripts/replay-harness-evolve.py`): (1) follow the 8-component cost hierarchy, prefer on-demand layers (`skill`, `script`, `subagent`, `hook-plugin`), enforce the always-on budget, and verify triggers, script links, hooks syntax and candidate diversity; (2) run the answer-free leakage tripwire against grader verdicts, secrets and prompt injections; (3) evaluate parallel (`agg`) or sequential (`seq`) rounds with a budget ledger, separating execution failures and restoring the best checkpoint on drift; (4) run deterministic seeded blind selection with a non-gradable neutral fallback; (5) attribute edits per component so unisolated multi-component changes downgrade to `confounded` and block with `NO_ENTRY`; and (6) build a prefix-causal domain library index that excludes current and future tasks while honoring retractions. The analyzer is offline and read-only and never persists rules or memory automatically.
 
 Inspect rejected attempts as well as selected edits. A routine success, retry or inconclusive result cannot establish a durable practice. Recheck the original evidence on the next matching task. A regression or retraction suspends reuse. Locate the affected entry and apply the scope and rollback checks below.
 

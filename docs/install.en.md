@@ -63,7 +63,7 @@ python scripts/manage_skills.py upgrade --user
 python scripts/manage_skills.py verify --user
 ~~~
 
-`upgrade` recognizes releases 0.1.0 through 0.3.6 and the earlier 0.3.7 candidate b8cf0b1. It checks the receipt, known release hashes and installed files, then creates and reads back a full backup of those files and the receipt at `.agents/csp-backup-*.zip` before updating changed files. Local edits or unknown builds stop the upgrade. An installation with 33 skills from 0.3.4 keeps 33 skills. Verification prints the original selection. Repeating an up-to-date upgrade skips the backup and file changes.
+`upgrade` recognizes releases 0.1.0 through 0.3.6 and the 0.3.7 candidates b8cf0b1 and be796a3 (including schema-3 upgraded installations retaining 0.1.0–0.3.4 skill selections such as the 33 skills from 0.3.4). It checks the receipt, known release hashes and installed files, then creates and reads back a full backup of those files and the receipt at `.agents/csp-backup-*.zip` before updating changed files. Local edits or unknown builds stop the upgrade. An installation with 33 skills from 0.3.4 keeps 33 skills. Verification prints the original selection. Repeating an up-to-date upgrade skips the backup and file changes.
 
 To roll back, use the new pack to `verify` that the files are still intact, uninstall the managed set, extract the backup into the same `.agents/skills` directory and verify with the old pack. After an interruption such as a power loss, compare the files with the backup before restoring affected files.
 

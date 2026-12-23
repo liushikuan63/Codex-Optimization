@@ -13,6 +13,7 @@ No clone required. Download the ZIP and its matching `.sha256` file from the [la
 
 | Version | Highlights | Download |
 | --- | --- | --- |
+| 0.3.8 candidate | Adds [Harness² recursive self-evolution gates](skills/csp-learning-review/references/harness-evolve.md) (6 read-only CLI modes and offline replay) to `csp-learning-review`; registers `0.3.7` (`be796a3`, including schema-3 retained selections) for zero-uninstall upgrades | Local candidate ZIP |
 | 0.3.7 candidate | Adds [paired workflow probes and composition replay](skills/csp-learning-review/references/compare-probes.md), multi-view Canvas/WebGL close-up acceptance, a Three.js world-space triangle exporter and mesh-clearance checker, with threshold and extreme-scale regression fixtures | Local candidate ZIP |
 | 0.3.6 candidate | Adapts eight Qoder v0.4.4 triage areas and the schema-v3 table-coverage contract, strengthens provenance/archive-recovery review, and adds a read-only ASAR byte-search helper. Source commit `f7c15213249753077a5277c25f992855f1596727`, the local core ZIP candidate SHA-256 `323112511a105d95d0ff3d552f63bd000ec35a29b4fbdfd6331f72aa6e39fa09`, and all 30 source-file hashes are pinned. Public asset byte verification remains pending | Candidate validation in progress |
 | 0.3.5 | Memory intake, retrieval and store-handling boundaries; Codex hooks for write and import denial and read scanning; on-demand benign request and repair triage; fail-closed measurements for affected data tables | [ZIP](https://github.com/liushikuan63/Codex-Optimization/releases/download/v0.3.5/Codex-Optimization-v0.3.5.zip) · [Release notes](https://github.com/liushikuan63/Codex-Optimization/releases/tag/v0.3.5) |
@@ -47,6 +48,6 @@ Open a new Codex session in that project and try: “Use $csp-plan-review to fin
 
 ## Requirements and limits
 
-The installer and hooks adapter need Python 3.12 or later. Only the screenshot crop tool needs Pillow. Running the workflow comparator, 3D mesh exporter and clearance checker requires Node.js 18 or later. Skill installation itself does not require Node.js. The [install guide](docs/install.en.md) covers account-wide installation, upgrades, conflicts and removal, and the real Codex CLI hook setup. See [sources and scope](docs/provenance.en.md) for what was adapted from Qoder and what still needs the original tool.
+The installer and hooks adapter need Python 3.12 or later. Only the screenshot crop tool needs Pillow. Running the workflow comparator, Harness² self-evolution analyzer, 3D mesh exporter and clearance checker requires Node.js 18 or later. Skill installation itself does not require Node.js. The [install guide](docs/install.en.md) covers account-wide installation, upgrades, conflicts and removal, and the real Codex CLI hook setup. See [sources and scope](docs/provenance.en.md) for what was adapted from Qoder and what still needs the original tool.
 
 [Development and testing](docs/development.en.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE). This is an independent project, not an official OpenAI distribution.
