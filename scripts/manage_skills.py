@@ -225,7 +225,7 @@ def inspect_skill(folder, expected):
 def verify(root, scope):
     version = (REPO / "VERSION").read_text("utf8").strip()
     names = skill_names()
-    print(f"Scope: {scope}\nSkills directory: {root}\nPack version: {version}")
+    safe_print(f"Scope: {scope}\nSkills directory: {root}\nPack version: {version}")
     for directory in (root.parent, root):
         info = entry_stat(directory)
         if info is not None and (is_redirect(info) or not stat.S_ISDIR(info.st_mode)):
@@ -261,7 +261,7 @@ def verify(root, scope):
     for kind, path in sorted(conflicts, key=lambda item: (item[1], item[0])):
         # Keep local names on one line even if a POSIX filename contains control characters.
         label = path if path.isprintable() else json.dumps(path, ensure_ascii=True)
-        print(f"{kind} {label}")
+        safe_print(f"{kind} {label}")
     if any(kind == "BLOCKED" for kind, _ in conflicts):
         status, code = "BLOCKED", 1
     elif conflicts:
@@ -274,6 +274,15 @@ def verify(root, scope):
         status, code = "VERIFIED", 0
     print(f"Status: {status}")
     return code
+
+
+def safe_print(message):
+    try:
+        print(message, flush=True)
+    except UnicodeEncodeError:
+        encoding = sys.stdout.encoding or "utf-8"
+        text = message.encode(encoding, errors="backslashreplace").decode(encoding, errors="replace")
+        print(text, flush=True)
 
 
 def backup_install(root, before):
@@ -290,7 +299,7 @@ def backup_install(root, before):
         for path, body in before.items():
             if archive.read(path.relative_to(root).as_posix()) != body:
                 raise ValueError(f"Backup did not match: {path}")
-    print(f"Backup: {backup}", flush=True)
+    safe_print(f"Backup: {backup}")
 
 
 def check_previous(path, previous):
@@ -464,9 +473,11 @@ def main():
         root = project / ".agents/skills"
         if args.action == "verify":
             sys.exit(verify(root, "user" if args.user else "project"))
-        print(run(args.action, root))
+        safe_print(run(args.action, root))
     except (OSError, ValueError, AttributeError, KeyError, RuntimeError) as error:
-        parser.exit(1, f"{error}\n")
+        enc = sys.stderr.encoding or "utf-8"
+        msg = f"{error}\n".encode(enc, errors="backslashreplace").decode(enc, errors="replace")
+        parser.exit(1, msg)
 
 
 if __name__ == "__main__":
